@@ -1,33 +1,39 @@
 @import "tailwindcss";
 
-/* ---------- Tokens ----------
-   Primitive → semantic. Workspace chrome (editor, header, modal) follows the theme.
-   The call sheet is "paper": it keeps its own fixed palette in light and dark. */
+/* ==========================================================================
+   RollCall design system: Neo-Brutalism for a film production tool.
+   Primitive values live in :root. Components use the semantic names below,
+   and shared class strings (buttons, inputs, cards) live in components/ui.ts.
+   Rules: 2px black borders, 0px radius, hard offset shadows, no gradients.
+   ========================================================================== */
 :root {
-  --ws: #f5f4f0;
+  --ws: #f4f2ea; /* raw paper */
+  --grid: rgba(0, 0, 0, 0.06);
   --surface: #ffffff;
-  --ink: #111111;
+  --ink: #000000;
   --on-ink: #ffffff;
-  --muted: #52525b;
-  --line: #e4e4e7;
-  --signal: #ffd50d; /* Pauly Jr. Pictures yellow: fills only, always with black text */
-  --signal-text: #111111; /* yellow text on white would fail contrast, so small accents go black */
-  --signal-soft: #fff4b3;
-  --focus: #111111;
+  --muted: #27272a; /* secondary ink */
+  --line: #000000; /* border colour */
+  --shadow: #000000; /* hard shadow colour */
+  --focus: #000000;
+  --signal: #ffe600; /* signal yellow: primary CTAs, active filters, general call block */
+  --signal-text: #000000;
+  --mint: #b8f2e6; /* cast highlight */
+  --coral: #ffd6d6; /* warnings and destructive actions */
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --ws: #0c0c0e;
-  --surface: #17171a;
-  --ink: #f4f4f5;
-  --on-ink: #111111;
-  --muted: #a1a1aa;
-  --line: #2b2b31;
-  --signal: #ffd50d;
-  --signal-text: #ffd50d; /* yellow on the dark surface is high contrast */
-  --signal-soft: #3a3300;
-  --focus: #ffd50d;
+  --ws: #121212;
+  --grid: rgba(255, 255, 255, 0.07);
+  --surface: #1d1d1d;
+  --ink: #f4f2ea;
+  --on-ink: #000000;
+  --muted: #c9c9cf;
+  --line: #f4f2ea;
+  --shadow: #f4f2ea;
+  --focus: #ffe600;
+  --signal-text: #ffe600;
   color-scheme: dark;
 }
 
@@ -43,19 +49,22 @@
   --color-line: var(--line);
   --color-signal: var(--signal);
   --color-signal-text: var(--signal-text);
-  --color-signal-soft: var(--signal-soft);
+  --color-mint: var(--mint);
+  --color-coral: var(--coral);
+
+  /* Hard offset shadows: 4px for cards and modals, 3px for buttons. */
+  --shadow-hard: 4px 4px 0 0 var(--shadow);
+  --shadow-hard-sm: 3px 3px 0 0 var(--shadow);
 }
 
 @theme {
-  /* Paper (the call sheet) never changes with the theme. */
+  /* The call sheet is paper. It keeps these values in light and dark. */
   --color-paper: #ffffff;
-  --color-paper-ink: #111111;
-  --color-paper-muted: #52525b;
-  --color-paper-line: #e4e4e7;
-  --color-paper-signal: #ffd50d;
-  --color-paper-signal-text: #111111;
-  --color-paper-soft: #fff4b3;
-  --color-paper-jet: #18181b;
+  --color-paper-ink: #000000;
+  --color-paper-muted: #27272a;
+  --color-paper-signal: #ffe600;
+  --color-paper-mint: #b8f2e6;
+  --color-paper-coral: #ffd6d6;
 }
 
 @layer base {
@@ -64,20 +73,45 @@
   }
   body {
     margin: 0;
-    background: var(--ws);
     color: var(--ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    transition: background-color 200ms ease, color 200ms ease;
+    background-color: var(--ws);
+    /* 24px grid lines */
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    /* Hard shadows must never cause sideways scrolling at 375px. `clip` keeps sticky bars working. */
+    overflow-x: clip;
   }
   input[type="time"],
   input[type="date"] {
     font-variant-numeric: tabular-nums;
   }
   :focus-visible {
-    outline: 2px solid var(--focus);
+    outline: 3px solid var(--focus);
     outline-offset: 2px;
   }
+  ::selection {
+    background: var(--signal);
+    color: #000;
+  }
+}
+
+/* The call sheet is paper: pin every semantic token to its light value inside it,
+   so the same classes render black-on-white with black shadows in either theme. */
+.paper {
+  --surface: #ffffff;
+  --ink: #000000;
+  --on-ink: #ffffff;
+  --muted: #27272a;
+  --line: #000000;
+  --shadow: #000000;
+  --focus: #000000;
+  --signal-text: #000000;
+  color: #000000;
+  color-scheme: light;
 }
 
 /* Subtle entrance for timeline items. Skipped entirely under reduced motion. */
@@ -98,14 +132,11 @@
   }
 }
 
-/* Clapperboard accent bar across the top of the paper */
-.clapper-bar {
-  height: 12px;
-  background: repeating-linear-gradient(
-    -45deg,
-    #111111 0 14px,
-    #ffd50d 14px 28px
-  );
+/* Slate / ticker bar across the top of the paper: solid blocks, no gradients between colours. */
+.slate-bar {
+  height: 14px;
+  border-bottom: 2px solid #000;
+  background: repeating-linear-gradient(-45deg, #000 0 14px, #ffe600 14px 28px);
 }
 
 /* Print-only elements are hidden on screen unless marked otherwise */
@@ -150,24 +181,27 @@
 
   .sheet-card {
     border: none !important;
-    box-shadow: none !important;
-    border-radius: 0 !important;
     background: #fff !important;
+  }
+  /* No offset shadows on paper */
+  .sheet-card,
+  .sheet-card * {
+    box-shadow: none !important;
   }
   .sheet-card .sheet-body {
     padding: 0 !important;
   }
 
-  /* Ink-friendly black & white */
+  /* Ink-friendly black and white: coloured fills become white with a black border */
   .sheet-card .ink-fill {
     background: #fff !important;
     color: #000 !important;
-    border: 1.5px solid #000 !important;
+    border: 2px solid #000 !important;
   }
   .sheet-card .signal-fill {
     background: #fff !important;
     color: #000 !important;
-    border: 1px solid #000 !important;
+    border: 2px solid #000 !important;
   }
   .sheet-card .signal-ink {
     color: #000 !important;
@@ -179,7 +213,7 @@
   .sheet-card .muted {
     color: #333 !important;
   }
-  .sheet-card .clapper-bar {
+  .sheet-card .slate-bar {
     height: 6px;
     background: repeating-linear-gradient(-45deg, #000 0 14px, #fff 14px 28px) !important;
   }

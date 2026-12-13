@@ -28,7 +28,9 @@ Share Link copies a URL with the sheet compressed into the hash (`#sheet=…`). 
 
 Print / Save PDF calls `window.print()`. The print stylesheet hides the editor, switches to black and white, keeps each card on one page and prints the full day even if a filter is active. The footer reads GENERATED WITH ROLLCALL.
 
-There is a light and a dark theme. The toggle remembers your choice, and the first visit follows your system setting. The call sheet stays white in both themes because it is meant to look like paper.
+The look is Neo-Brutalist: square corners, 2px black borders, hard offset shadows and a faint 24px grid behind everything. Buttons lift on hover and press down on click. Signal yellow marks primary actions and the general call, mint marks cast, and black marks scene numbers and section headers.
+
+There is a light and a dark theme. The toggle remembers your choice, and the first visit follows your system setting. The call sheet stays white with black borders in both themes because it is meant to look like paper.
 
 ## Quick Paste
 
@@ -55,12 +57,13 @@ src/
   utils/parseScheduleText.ts  plain text to scenes and cast
   data/sampleSheet.ts         sample and blank sheets
   components/
+    ui.ts                     shared Neo-Brutalist class strings (buttons, inputs, cards, press state)
     HeaderBar.tsx             wordmark, Quick Paste, Share, theme, Print
     EditorPanel.tsx           shoot day, scenes, cast, clear and sample
     CallSheetView.tsx         the paper sheet
     QuickPasteModal.tsx       paste, preview, import
   App.tsx                     state, persistence, share boot, theme, undo toast, layout
-  index.css                   design tokens and the print stylesheet
+  index.css                   design tokens, grid background and the print stylesheet
 docs/DESIGN.md                design decisions and what they came from
 ```
 

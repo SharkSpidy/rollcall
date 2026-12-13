@@ -1,47 +1,64 @@
 # RollCall design notes
 
-This file records the design decisions and where each one came from. Read it before changing colors, type or layout.
+This file records the design system and why it looks the way it does. Read it before changing colors, borders or spacing.
 
 ## Direction
 
-Swiss editorial print on a film-slate base, in the Pauly Jr. Pictures colors. The editor is a quiet workspace, and the call sheet is a white paper card with a yellow and black clapperboard bar along the top. Yellow marks calls and times, always as a fill with black text. Black marks scene numbers and the general call milestone. The logo is saved in `public/brand/`, and the favicon files are cut from it.
+Neo-Brutalism for a film production tool. Everything is square, outlined in black and lifted off the page with a hard offset shadow, like a clapperboard or a printed slate. The page behind it is raw paper with a faint grid.
 
-ui-ux-pro-max returned "Minimalism & Swiss Style" for this brief, and its Productivity Tool entry lists it as a secondary style. Both fit, so the project uses it. The skill's whole-product design-system search returned a landing-page pattern and a teal palette, which don't suit a working tool, so none of that output was used or saved. Its typography search returned only all-monospace pairings, so Inter plus JetBrains Mono for numerals stays as the brief specified.
+An earlier version used a Swiss editorial style picked with the ui-ux-pro-max skill. The Neo-Brutalist direction replaced it at the owner's request. The skill's accessibility and touch rules still apply and are listed below.
+
+## The rules
+
+- Borders: 2px solid, always. Border radius: 0, everywhere.
+- Shadows: `4px 4px 0` on cards, modals and the call sheet. `3px 3px 0` on buttons. Never blurred.
+- Color: flat fills only. No gradients between colors. The only repeating pattern is the yellow and black slate stripe at the top of the sheet.
+- Press: buttons and filter controls lift 1px on hover, then move 2px down and right and lose their shadow on click. Disabled controls do not move. Reduced-motion users get no transition.
+- Type: headings are `font-black uppercase tracking-tight`. Timestamps, scene numbers, shoot dates, labels and button text are monospace with tabular numerals.
 
 ## Tokens
 
-The structure follows the design-system skill: raw values, then semantic names that components use. All of it lives in `src/index.css`.
+All tokens live in `src/index.css`. Shared class strings built from them live in `src/components/ui.ts`.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `workspace` | `#F5F4F0` | `#0C0C0E` | page background |
-| `surface` | `#FFFFFF` | `#17171A` | inputs, header, modal |
-| `ink` / `on-ink` | `#111111` / `#FFFFFF` | `#F4F4F5` / `#111111` | text and filled buttons |
-| `muted` | `#52525B` | `#A1A1AA` | secondary text |
-| `line` | `#E4E4E7` | `#2B2B31` | borders |
-| `signal` | `#FFD50D` | `#FFD50D` | logo yellow: fills such as the general call block and Print button |
-| `signal-text` | `#111111` | `#FFD50D` | small accent text and icons |
-| `signal-soft` | `#FFF4B3` | `#3A3300` | pale yellow backgrounds |
-| `focus` | `#111111` | `#FFD50D` | focus ring |
+| `workspace` | `#F4F2EA` | `#121212` | page, with a 24px grid line pattern |
+| `surface` | `#FFFFFF` | `#1D1D1D` | inputs, header, modal |
+| `ink` / `on-ink` | `#000000` / `#FFFFFF` | `#F4F2EA` / `#000000` | text, borders, black bars |
+| `muted` | `#27272A` | `#C9C9CF` | secondary ink |
+| `line` | `#000000` | `#F4F2EA` | border color |
+| `shadow` | `#000000` | `#F4F2EA` | hard shadow color |
+| `signal` | `#FFE600` | `#FFE600` | primary buttons, active filter, general call block |
+| `mint` | `#B8F2E6` | `#B8F2E6` | cast rows and cast table header |
+| `coral` | `#FFD6D6` | `#FFD6D6` | warnings, destructive buttons, unreadable lines |
 
-The call sheet uses a separate `paper-*` set that never changes with the theme, so it prints and screenshots the same in light and dark.
+Yellow, mint and coral are always fills with black text, which is above 15:1 contrast. They are never used as text on a light background.
 
-## Decisions from the UX rules
+## The paper
 
-- Contrast. Yellow `#FFD50D` on white is about 1.3:1, so it is never used as text or a thin line on a light background. It appears as a fill with black text, which is above 14:1. On the dark theme, yellow text on `#17171A` is also high contrast. The focus ring is black on light and yellow on dark.
-- Touch. Every control is at least 44px tall on mobile, with 8px or more between neighbors. The header is icon-only below `sm` so it fits a 375px screen.
-- Forms. Inputs use 16px text on mobile so iOS Safari doesn't zoom on focus. Every input has a label or an `aria-label`. Add rows submit on Enter through a real `<form>`.
-- Feedback. Clear Sheet, Load Sample and Quick Paste imports show an Undo toast. Two-step confirmation guards Clear Sheet and Load Sample.
-- Motion. Timeline items rise in over 220ms with a short stagger. Under `prefers-reduced-motion` the animation is not applied at all. Theme and hover changes use 200ms transitions.
-- Text size. Labels are 12px or larger, except the 11px uppercase micro-labels.
-- Focus. A global `:focus-visible` ring (black on light, yellow on dark). Nothing removes outlines.
+The call sheet carries a `.paper` class that pins the semantic tokens to their light values. Inside it the same classes give black borders, black shadows and black text in both themes. The sheet's own outer shadow follows the theme, so it is cream on the dark workspace and black on the light one.
+
+## Surfaces
+
+- Section headers in the editor are black bars with white text. In dark mode they invert to cream with black text.
+- Scene numbers (`SC 4A`) are black badges. Scenes are white cards, so they stay distinct from the mint cast rows at 5:30 AM.
+- The general call milestone row is black with the time in yellow.
+- Empty states use a dashed border, a yellow icon block and two buttons.
+- The toast is a black bar with a yellow Undo button.
+
+## Mobile
+
+- Inputs use 16px text so iOS does not zoom on focus.
+- Every button, link and input is at least 44px tall on mobile.
+- The header is icon-only below `sm` so it fits a 375px screen with its shadows.
+- `overflow-x: clip` on the body is a safety net. The shadows themselves fit inside the page padding.
 
 ## Print
 
-`@media print` hides all editor chrome, switches the sheet to black and white through the `ink-fill`, `signal-fill` and `signal-ink` helper classes, sets `break-inside: avoid` on timeline cards and the cast table, and prints the full day even when a filter is active on screen.
+`@media print` hides all editor chrome, removes shadows, turns every colored fill into white with a 2px black border, keeps each card on one page and prints the full day even when a filter is active. The footer reads GENERATED WITH ROLLCALL.
 
 ## Checked and not checked
 
-Checked: light and dark desktop layouts and the mobile editor, by screenshot in headless Chrome. The favicon files exist in the build, but I did not look at them in a browser tab. The unit and app tests pass.
+Checked in headless Chrome: light and dark desktop screenshots, the mobile editor and the mobile crew view in a true 375px frame. In that frame no element extends past the viewport and no button, link or input is shorter than 44px. The sheet's dark-mode shadow color was confirmed from pixels. The unit and app tests pass.
 
-Not checked: print preview in a real browser, the mobile View Sheet tab by eye, and screen reader behavior.
+Not checked: print preview in a real browser, hover and press states by eye, and screen reader behavior.

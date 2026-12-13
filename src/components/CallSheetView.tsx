@@ -11,8 +11,7 @@ import {
   nextUpIndex,
   sortedCast,
 } from '../utils/timeline'
-
-const mono = 'font-mono tabular-nums'
+import { btn, btnPrimary, heading, mono, sectionBar } from './ui'
 
 type Status = 'past' | 'next' | 'upcoming'
 
@@ -41,33 +40,35 @@ function Time({ value, className = '' }: { value: string; className?: string }) 
   return (
     <span className={`${mono} whitespace-nowrap ${className}`}>
       {parts.clock}
-      <span className="ml-0.5 text-[0.7em] font-semibold">{parts.meridiem}</span>
+      <span className="ml-0.5 text-[0.7em] font-bold">{parts.meridiem}</span>
     </span>
   )
 }
 
+/** Black slate row: the one milestone everything else hangs off. */
 function GeneralCallRow({ time }: { time: string }) {
   return (
-    <div className="ink-fill flex items-center justify-between gap-3 rounded-xl bg-paper-ink px-4 py-3.5 text-white">
+    <div className="ink-fill flex items-center justify-between gap-3 border-2 border-line bg-ink px-4 py-3 text-on-ink shadow-hard-sm">
       <div>
-        <p className="muted text-[11px] font-bold tracking-[0.2em] text-white/70 uppercase">Milestone</p>
-        <p className="text-base font-extrabold tracking-wide">GENERAL CALL</p>
+        <p className="muted font-mono text-xs font-bold tracking-widest text-on-ink/80 uppercase">Milestone</p>
+        <p className={`${heading} text-lg leading-tight`}>GENERAL CALL</p>
       </div>
-      <Time value={time} className="signal-ink text-2xl font-bold text-paper-signal" />
+      <Time value={time} className="signal-ink text-2xl font-black text-signal" />
     </div>
   )
 }
 
+/** Cast rows are mint so they never blur into the white scene cards. */
 function CastRow({ item }: { item: Extract<TimelineItem, { kind: 'cast' }> }) {
   const { actor, character } = item.member
   return (
-    <div className="signal-fill flex items-center justify-between gap-3 rounded-full border border-paper-signal/30 bg-paper-soft py-2 pr-2 pl-4">
+    <div className="signal-fill flex items-center justify-between gap-3 border-2 border-line bg-mint py-2 pr-2 pl-3 text-black shadow-hard-sm">
       <div className="min-w-0">
-        <p className="truncate text-sm font-bold text-paper-ink">{actor || 'Unnamed actor'}</p>
-        {character && <p className="muted truncate text-xs text-paper-muted">as {character}</p>}
+        <p className={`${heading} truncate text-sm`}>{actor || 'Unnamed actor'}</p>
+        {character && <p className={`${mono} truncate text-xs font-medium`}>as {character}</p>}
       </div>
-      <span className="ink-fill shrink-0 rounded-full bg-white px-3 py-1.5 text-sm font-bold text-paper-signal-text shadow-sm">
-        <span className="muted mr-1.5 hidden text-[11px] font-semibold tracking-widest text-paper-muted uppercase sm:inline">Call</span>
+      <span className="shrink-0 border-2 border-line bg-surface px-2.5 py-1.5 text-sm font-bold text-ink">
+        <span className="muted mr-1.5 hidden font-mono text-xs tracking-widest text-muted uppercase sm:inline">Call</span>
         <Time value={item.time} className="signal-ink" />
       </span>
     </div>
@@ -77,14 +78,14 @@ function CastRow({ item }: { item: Extract<TimelineItem, { kind: 'cast' }> }) {
 function SceneCard({ item }: { item: Extract<TimelineItem, { kind: 'scene' }> }) {
   const { number, description } = item.scene
   return (
-    <div className="flex items-start gap-3 rounded-xl border border-paper-line bg-white p-3">
-      <span className={`${mono} ink-fill shrink-0 rounded-md bg-paper-jet px-2.5 py-1.5 text-sm font-bold tracking-wide whitespace-nowrap text-white`}>
+    <div className="flex items-start gap-3 border-2 border-line bg-surface p-3 text-ink shadow-hard-sm">
+      <span className={`${mono} ink-fill shrink-0 border-2 border-line bg-ink px-2.5 py-1.5 text-sm font-bold tracking-wide whitespace-nowrap text-on-ink`}>
         {number ? `SC ${number}` : 'SC —'}
       </span>
-      <p className="min-w-0 flex-1 self-center text-sm leading-snug font-medium text-paper-ink">
-        {description || <span className="muted text-paper-muted">No description</span>}
+      <p className="min-w-0 flex-1 self-center text-sm leading-snug font-bold">
+        {description || <span className="muted font-medium text-muted">No description</span>}
       </p>
-      <span className="signal-fill shrink-0 rounded-md bg-paper-soft px-2 py-1 text-sm font-bold text-paper-signal-text">
+      <span className="shrink-0 border-2 border-line bg-surface px-2 py-1 text-sm font-bold">
         <Time value={item.time} className="signal-ink" />
       </span>
     </div>
@@ -103,7 +104,7 @@ function Timeline({
   className?: string
 }) {
   return (
-    <ol className={`space-y-2.5 ${className}`} aria-label="Call sheet timeline">
+    <ol className={`space-y-3 ${className}`} aria-label="Call sheet timeline">
       {items.map((item, i) => {
         // Only mark progress on the shoot day itself.
         const status: Status = !live ? 'upcoming' : nextIndex === -1 || i < nextIndex ? 'past' : i === nextIndex ? 'next' : 'upcoming'
@@ -115,11 +116,11 @@ function Timeline({
             aria-current={status === 'next' ? 'step' : undefined}
           >
             {status === 'next' && (
-              <span className="no-print absolute -top-2 left-4 z-10 rounded-full bg-paper-ink px-2 py-0.5 text-[11px] font-bold tracking-widest text-white uppercase">
+              <span className="no-print absolute -top-3 left-3 z-10 border-2 border-line bg-signal px-2 py-0.5 font-mono text-xs font-bold tracking-widest text-black uppercase shadow-hard-sm">
                 Next up
               </span>
             )}
-            <div className={status === 'next' ? 'rounded-xl ring-2 ring-paper-ink ring-offset-2 ring-offset-white' : ''}>
+            <div className={status === 'next' ? 'outline-3 outline-offset-4 outline-ink outline-dashed' : ''}>
               {item.kind === 'general' && <GeneralCallRow time={item.time} />}
               {item.kind === 'cast' && <CastRow item={item} />}
               {item.kind === 'scene' && <SceneCard item={item} />}
@@ -163,24 +164,27 @@ export function CallSheetView({ sheet, onQuickPaste, onLoadSample }: Props) {
   }
 
   return (
-    <article className="sheet-card mx-auto w-full max-w-3xl overflow-hidden rounded-2xl border border-paper-line bg-paper text-paper-ink shadow-[0_1px_0_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.25)]">
-      <div className="clapper-bar" aria-hidden="true" />
-      <div className="sheet-body space-y-6 p-5 sm:p-8">
+    <article className="sheet-card mx-auto w-full max-w-3xl border-2 border-black bg-white shadow-hard">
+      <div className="slate-bar" aria-hidden="true" />
+      {/* `.paper` pins the tokens to light values so the sheet looks the same in both themes. */}
+      <div className="paper sheet-body space-y-6 p-4 sm:p-8">
         {/* Shoot day header */}
         <header className="space-y-5">
           <div>
-            <p className="muted text-xs font-bold tracking-[0.22em] text-paper-muted uppercase">Call Sheet</p>
-            <h1 className="mt-1 text-2xl leading-tight font-black tracking-tight break-words text-paper-ink sm:text-3xl">
+            <p className="inline-block border-2 border-line bg-ink px-2 py-0.5 font-mono text-xs font-bold tracking-widest text-on-ink uppercase ink-fill">
+              Call Sheet
+            </p>
+            <h1 className={`${heading} mt-3 text-[1.7rem] leading-none break-words text-ink sm:text-5xl`}>
               {displayTitle(sheet.title)}
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
             <div>
-              <p className="muted text-xs font-bold tracking-[0.22em] text-paper-muted uppercase">General Call</p>
-              <div className="signal-fill inline-block rounded-xl bg-paper-signal px-4 py-2 sm:px-5">
+              <p className="mb-2 font-mono text-xs font-bold tracking-widest text-ink uppercase">General Call</p>
+              <div className="signal-fill inline-block border-2 border-line bg-signal px-4 py-2 shadow-hard sm:px-5">
                 <p
-                  className={`${mono} gc-time text-[4rem] leading-[0.95] font-black tracking-tighter text-paper-ink sm:text-8xl`}
+                  className={`${mono} gc-time text-[3.75rem] leading-[0.95] font-black tracking-tighter text-black sm:text-8xl`}
                   aria-label={`General call ${gcParts ? `${gcParts.clock} ${gcParts.meridiem}` : 'to be determined'}`}
                 >
                   {gcParts ? (
@@ -197,28 +201,23 @@ export function CallSheetView({ sheet, onQuickPaste, onLoadSample }: Props) {
 
             <div className="space-y-2 text-sm">
               {dateLabel && (
-                <p className="flex items-center gap-2 font-semibold text-paper-ink">
-                  <CalendarDays size={16} className="muted shrink-0 text-paper-muted" aria-hidden="true" />
+                <p className={`${mono} flex flex-wrap items-center gap-2 font-bold text-ink`}>
+                  <CalendarDays size={16} className="shrink-0" aria-hidden="true" />
                   {dateLabel}
                   {live && (
-                    <span className="no-print rounded-full bg-paper-soft px-2 py-0.5 text-xs font-bold text-paper-signal-text">
+                    <span className="no-print border-2 border-line bg-signal px-2 py-0.5 text-xs font-bold text-black">
                       TODAY
                     </span>
                   )}
                 </p>
               )}
               {location && (
-                <div className="space-y-1">
-                  <p className="flex items-start gap-2 font-medium text-paper-ink">
-                    <MapPin size={16} className="muted mt-0.5 shrink-0 text-paper-muted" aria-hidden="true" />
+                <div className="space-y-2">
+                  <p className={`${mono} flex items-start gap-2 font-bold text-ink`}>
+                    <MapPin size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
                     <span className="break-words">{location}</span>
                   </p>
-                  <a
-                    href={mapsUrl(location)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="no-print inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-semibold text-paper-ink underline underline-offset-4 hover:decoration-2 lg:min-h-0"
-                  >
+                  <a href={mapsUrl(location)} target="_blank" rel="noopener noreferrer" className={`${btn} no-print w-fit text-xs`}>
                     Open in Maps <ExternalLink size={14} aria-hidden="true" />
                   </a>
                 </div>
@@ -227,23 +226,19 @@ export function CallSheetView({ sheet, onQuickPaste, onLoadSample }: Props) {
           </div>
         </header>
 
-        {/* Filter pills (screen only) */}
-        <div className="no-print flex items-center justify-between gap-3 border-t border-paper-line pt-5">
-          <div role="group" aria-label="Filter timeline" className="inline-flex rounded-full bg-paper-line/50 p-1">
+        {/* Filter controls (screen only) */}
+        <div className="no-print border-t-2 border-line pt-5">
+          <div role="group" aria-label="Filter timeline" className="flex flex-wrap gap-2">
             {FILTERS.map((f) => (
               <button
                 key={f.id}
                 type="button"
                 aria-pressed={filter === f.id}
                 onClick={() => setFilter(f.id)}
-                className={`h-11 min-w-[4.5rem] cursor-pointer rounded-full px-4 text-sm font-semibold transition-colors duration-200 lg:h-9 ${
-                  filter === f.id ? 'bg-paper-ink text-white shadow-sm' : 'text-paper-muted hover:text-paper-ink'
-                }`}
+                className={`${filter === f.id ? btnPrimary : btn} min-w-[5.5rem]`}
               >
                 {f.label}
-                <span className={`${mono} ml-1.5 text-xs ${filter === f.id ? 'text-white/70' : 'text-paper-muted'}`}>
-                  {counts[f.id]}
-                </span>
+                <span className="text-xs">{counts[f.id]}</span>
               </button>
             ))}
           </div>
@@ -252,7 +247,7 @@ export function CallSheetView({ sheet, onQuickPaste, onLoadSample }: Props) {
         {/* Timeline (the on-screen version honours the filter) */}
         <div className={filter === 'all' ? '' : 'print:hidden'}>
           {visible.length === 0 ? (
-            <p className="muted rounded-xl border border-dashed border-paper-line p-6 text-center text-sm text-paper-muted">
+            <p className="muted border-2 border-dashed border-line p-6 text-center font-mono text-sm font-bold text-muted uppercase">
               No {filter} on the sheet yet.
             </p>
           ) : (
@@ -260,32 +255,26 @@ export function CallSheetView({ sheet, onQuickPaste, onLoadSample }: Props) {
           )}
 
           {!hasContent && filter === 'all' && (
-            <div className="no-print mt-3 flex flex-col items-center gap-3 rounded-xl border border-dashed border-paper-line px-4 py-7 text-center">
-              <Clapperboard size={28} className="text-paper-ink" aria-hidden="true" />
+            <div className="no-print mt-4 flex flex-col items-center gap-4 border-2 border-dashed border-line bg-surface px-4 py-8 text-center">
+              <span className="border-2 border-line bg-signal p-3 shadow-hard-sm">
+                <Clapperboard size={28} className="text-black" aria-hidden="true" />
+              </span>
               <div>
-                <p className="text-sm font-bold text-paper-ink">No scenes or cast yet</p>
-                <p className="mt-1 text-sm text-paper-muted">
+                <p className={`${heading} text-lg`}>No scenes or cast yet</p>
+                <p className="mt-1 text-sm font-medium text-muted">
                   Add the first scene in the editor, or paste a schedule you already have.
                 </p>
               </div>
               {(onQuickPaste || onLoadSample) && (
-                <div className="flex flex-wrap justify-center gap-2">
+                <div className="flex flex-wrap justify-center gap-3">
                   {onQuickPaste && (
-                    <button
-                      type="button"
-                      onClick={onQuickPaste}
-                      className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg bg-paper-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-paper-jet"
-                    >
+                    <button type="button" onClick={onQuickPaste} className={btnPrimary}>
                       <ClipboardPaste size={16} aria-hidden="true" />
                       Paste a schedule
                     </button>
                   )}
                   {onLoadSample && (
-                    <button
-                      type="button"
-                      onClick={onLoadSample}
-                      className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg border border-paper-line px-4 text-sm font-semibold text-paper-ink transition-colors hover:border-paper-ink"
-                    >
+                    <button type="button" onClick={onLoadSample} className={btn}>
                       <RotateCcw size={16} aria-hidden="true" />
                       Load the sample shoot
                     </button>
@@ -299,22 +288,22 @@ export function CallSheetView({ sheet, onQuickPaste, onLoadSample }: Props) {
 
         {/* Cast summary */}
         {cast.length > 0 && (
-          <section className="cast-summary space-y-2 border-t border-paper-line pt-5" aria-label="Cast summary">
-            <h2 className="muted text-xs font-bold tracking-[0.22em] text-paper-muted uppercase">Cast Summary</h2>
-            <table className="w-full border-collapse text-sm">
+          <section className="cast-summary space-y-3" aria-label="Cast summary">
+            <h2 className={`${sectionBar} ink-fill`}>Cast Summary</h2>
+            <table className="w-full border-collapse border-2 border-line text-sm">
               <thead>
-                <tr className="muted border-b border-paper-line text-left text-xs tracking-wider text-paper-muted uppercase">
-                  <th className="py-1.5 pr-3 font-semibold">Actor</th>
-                  <th className="py-1.5 pr-3 font-semibold">Character</th>
-                  <th className="py-1.5 text-right font-semibold">Call</th>
+                <tr className="border-b-2 border-line bg-mint text-left font-mono text-xs tracking-wider text-black uppercase signal-fill">
+                  <th className="px-3 py-2 font-bold">Actor</th>
+                  <th className="px-3 py-2 font-bold">Character</th>
+                  <th className="px-3 py-2 text-right font-bold">Call</th>
                 </tr>
               </thead>
               <tbody>
                 {cast.map((c) => (
-                  <tr key={c.id} className="border-b border-paper-line/70 last:border-0">
-                    <td className="py-2 pr-3 font-semibold text-paper-ink">{c.actor || '—'}</td>
-                    <td className="muted py-2 pr-3 text-paper-muted">{c.character || '—'}</td>
-                    <td className="py-2 text-right font-bold text-paper-signal-text">
+                  <tr key={c.id} className="border-b-2 border-line last:border-b-0">
+                    <td className="px-3 py-2 font-black uppercase">{c.actor || '—'}</td>
+                    <td className={`${mono} px-3 py-2`}>{c.character || '—'}</td>
+                    <td className="px-3 py-2 text-right font-bold">
                       <Time value={c.time} className="signal-ink" />
                     </td>
                   </tr>
@@ -324,8 +313,8 @@ export function CallSheetView({ sheet, onQuickPaste, onLoadSample }: Props) {
           </section>
         )}
 
-        <footer className="border-t border-paper-line pt-4 text-center">
-          <p className="muted text-[11px] font-bold tracking-[0.3em] text-paper-muted uppercase">GENERATED WITH ROLLCALL</p>
+        <footer className="ink-fill border-2 border-line bg-ink py-2 text-center">
+          <p className="font-mono text-xs font-bold tracking-widest text-on-ink uppercase">GENERATED WITH ROLLCALL</p>
         </footer>
       </div>
     </article>

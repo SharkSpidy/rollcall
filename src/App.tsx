@@ -9,6 +9,7 @@ import { HeaderBar, type Theme } from './components/HeaderBar'
 import { EditorPanel } from './components/EditorPanel'
 import { CallSheetView } from './components/CallSheetView'
 import { QuickPasteModal } from './components/QuickPasteModal'
+import { btn, btnPrimary, iconBtn } from './components/ui'
 
 export const STORAGE_KEY = 'rollcall:sheet:v1'
 
@@ -215,9 +216,7 @@ export default function App() {
       role="tab"
       aria-selected={tab === id}
       onClick={() => setTab(id)}
-      className={`flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-colors ${
-        tab === id ? 'bg-ink text-on-ink shadow-sm' : 'text-muted hover:text-ink'
-      }`}
+      className={`${tab === id ? btnPrimary : btn} flex-1`}
     >
       <Icon size={16} aria-hidden="true" />
       {label}
@@ -225,7 +224,7 @@ export default function App() {
   )
 
   return (
-    <div className="min-h-screen bg-workspace font-sans text-ink">
+    <div className="min-h-screen font-sans text-ink">
       <HeaderBar
         crewView={crewView}
         copied={copied}
@@ -237,16 +236,11 @@ export default function App() {
       />
 
       {linkError && (
-        <div role="alert" className="no-print border-b border-signal/30 bg-signal-soft">
-          <div className="mx-auto flex max-w-[1400px] items-center gap-2 px-3 py-2 text-sm text-ink sm:px-5">
-            <AlertTriangle size={16} className="shrink-0 text-signal-text" aria-hidden="true" />
-            <p className="flex-1">That share link is broken, so your own sheet is showing instead.</p>
-            <button
-              type="button"
-              aria-label="Dismiss"
-              onClick={() => setLinkError(false)}
-              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg hover:bg-surface/60"
-            >
+        <div role="alert" className="no-print border-b-2 border-line bg-coral text-black">
+          <div className="mx-auto flex max-w-[1400px] items-center gap-3 px-3 py-2 sm:px-5">
+            <AlertTriangle size={18} className="shrink-0" aria-hidden="true" />
+            <p className="flex-1 font-mono text-sm font-bold">That share link is broken, so your own sheet is showing instead.</p>
+            <button type="button" aria-label="Dismiss" onClick={() => setLinkError(false)} className={`${btn} ${iconBtn}`}>
               <X size={16} aria-hidden="true" />
             </button>
           </div>
@@ -254,14 +248,10 @@ export default function App() {
       )}
 
       {crewView && (
-        <div className="no-print border-b border-line bg-signal-soft">
-          <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-2 sm:px-5">
-            <p className="text-sm text-ink">You’re viewing a shared call sheet. It’s read-only.</p>
-            <button
-              type="button"
-              onClick={duplicate}
-              className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm font-semibold text-signal-text underline-offset-4 hover:underline"
-            >
+        <div className="no-print border-b-2 border-line bg-signal text-black">
+          <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-2.5 sm:px-5">
+            <p className="font-mono text-sm font-bold">You’re viewing a shared call sheet. It’s read-only.</p>
+            <button type="button" onClick={duplicate} className={btn}>
               <Copy size={16} aria-hidden="true" />
               Duplicate &amp; Edit
             </button>
@@ -270,8 +260,8 @@ export default function App() {
       )}
 
       {!crewView && (
-        <div className="no-print sticky top-14 z-20 border-b border-line bg-workspace/95 px-3 py-2 backdrop-blur lg:hidden">
-          <div role="tablist" aria-label="Sheet mode" className="flex gap-1 rounded-xl bg-surface p-1 shadow-sm">
+        <div className="no-print sticky top-14 z-20 border-b-2 border-line bg-workspace px-3 py-2.5 lg:hidden">
+          <div role="tablist" aria-label="Sheet mode" className="flex gap-2">
             {tabBtn('view', 'View Sheet', Eye)}
             {tabBtn('edit', 'Edit Sheet', Pencil)}
           </div>
@@ -288,7 +278,7 @@ export default function App() {
         {!crewView && (
           <section
             aria-label="Editor"
-            className={`no-print ${tab === 'edit' ? 'block' : 'hidden'} lg:block lg:h-[calc(100vh-3.5rem)] lg:sticky lg:top-14 lg:overflow-y-auto lg:border-r lg:border-line`}
+            className={`no-print ${tab === 'edit' ? 'block' : 'hidden'} lg:block lg:h-[calc(100vh-3.5rem)] lg:sticky lg:top-14 lg:overflow-y-auto lg:border-r-2 lg:border-line`}
           >
             <EditorPanel
               sheet={sheet}
@@ -315,15 +305,11 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="no-print rise fixed inset-x-3 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl bg-ink py-1.5 pr-1.5 pl-4 text-sm text-on-ink shadow-lg"
+          className="no-print rise fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-center justify-between gap-3 border-2 border-line bg-ink py-2 pr-2 pl-4 font-mono text-sm font-bold text-on-ink shadow-hard"
         >
           <span>{toast.message}</span>
           {toast.undo && (
-            <button
-              type="button"
-              onClick={toast.undo}
-              className="inline-flex h-11 cursor-pointer items-center rounded-lg px-4 font-semibold underline underline-offset-4 hover:bg-on-ink/10"
-            >
+            <button type="button" onClick={toast.undo} className={btnPrimary}>
               Undo
             </button>
           )}

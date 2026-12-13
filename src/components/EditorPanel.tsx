@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { Plus, RotateCcw, Trash2, FileX2 } from 'lucide-react'
+import { FileX2, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import type { CallSheet, CastMember, Scene } from '../types/callSheet'
 import { createId } from '../utils/timeline'
+import { btn, btnDanger, btnDark, btnPrimary, iconBtn, input, mono, sectionBar } from './ui'
 
 interface Props {
   sheet: CallSheet
@@ -10,22 +11,18 @@ interface Props {
   onLoadSample: () => void
 }
 
-const input =
-  'h-11 lg:h-10 w-full min-w-0 rounded-lg border border-line bg-surface px-3 text-base lg:text-sm text-ink placeholder:text-muted/60 outline-none transition focus:border-ink focus:ring-2 focus:ring-signal/30'
-const mono = 'font-mono tabular-nums'
-const iconBtn =
-  'inline-flex h-11 w-11 lg:h-10 lg:w-10 shrink-0 items-center justify-center rounded-lg text-muted transition-colors cursor-pointer'
+const timeInput = `${input} ${mono}`
+const deleteBtn = `${btn} ${iconBtn} hover:bg-coral hover:text-black`
+const rowCard = 'space-y-2 border-2 border-line bg-surface p-2 shadow-hard-sm'
+const addCard = 'space-y-2 border-2 border-dashed border-line bg-surface p-2'
 
-function Section({ title, count, hint, children }: { title: string; count?: number; hint?: string; children: ReactNode }) {
+function Section({ title, count, children }: { title: string; count?: number; children: ReactNode }) {
   return (
     <section className="space-y-3">
-      <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-xs font-bold tracking-[0.16em] text-muted uppercase">
-          {title}
-          {count !== undefined && <span className="ml-2 text-ink/40">{count}</span>}
-        </h2>
-        {hint && <span className="text-xs text-muted/80">{hint}</span>}
-      </div>
+      <h2 className={sectionBar}>
+        <span>{title}</span>
+        {count !== undefined && <span className={mono}>{String(count).padStart(2, '0')}</span>}
+      </h2>
       {children}
     </section>
   )
@@ -34,13 +31,13 @@ function Section({ title, count, hint, children }: { title: string; count?: numb
 function Field({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
   return (
     <label className={`block ${className}`}>
-      <span className="mb-1 block text-xs font-medium text-muted">{label}</span>
+      <span className="mb-1 block font-mono text-xs font-bold tracking-wider text-ink uppercase">{label}</span>
       {children}
     </label>
   )
 }
 
-/** Two-step button: first click arms it, second click confirms. */
+/** Two-step button: the first click arms it, the second confirms. */
 function ConfirmButton({
   label,
   confirmLabel,
@@ -63,35 +60,25 @@ function ConfirmButton({
 
   if (!armed) {
     return (
-      <button
-        type="button"
-        onClick={() => setArmed(true)}
-        className="inline-flex h-11 lg:h-10 cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm font-medium text-muted transition-colors hover:border-ink hover:text-ink"
-      >
+      <button type="button" onClick={() => setArmed(true)} className={btn}>
         {icon}
         {label}
       </button>
     )
   }
   return (
-    <span className="inline-flex items-center gap-1.5" role="group" aria-label={`Confirm: ${label}`}>
+    <span className="inline-flex flex-wrap items-center gap-2" role="group" aria-label={`Confirm: ${label}`}>
       <button
         type="button"
         onClick={() => {
           setArmed(false)
           onConfirm()
         }}
-        className={`h-11 lg:h-10 cursor-pointer rounded-lg px-3 text-sm font-semibold ${
-          danger ? 'bg-red-600 text-white hover:bg-red-700' : 'bg-ink text-on-ink hover:bg-ink/85'
-        }`}
+        className={danger ? btnDanger : btnDark}
       >
         {confirmLabel}
       </button>
-      <button
-        type="button"
-        onClick={() => setArmed(false)}
-        className="h-11 lg:h-10 cursor-pointer rounded-lg px-3 text-sm font-medium text-muted hover:bg-surface"
-      >
+      <button type="button" onClick={() => setArmed(false)} className={btn}>
         Cancel
       </button>
     </span>
@@ -103,11 +90,11 @@ function ConfirmButton({
 function SceneRow({ scene, onUpdate, onDelete }: { scene: Scene; onUpdate: (s: Scene) => void; onDelete: () => void }) {
   const label = scene.number ? `scene ${scene.number}` : 'scene'
   return (
-    <li className="rounded-xl border border-line bg-surface p-2 space-y-2">
+    <li className={rowCard}>
       <div className="flex items-center gap-2">
         <input
           aria-label={`Scene number (${label})`}
-          className={`${input} ${mono} w-20! shrink-0 text-center font-semibold uppercase`}
+          className={`${timeInput} w-20! shrink-0 text-center font-bold uppercase`}
           value={scene.number}
           placeholder="1A"
           onChange={(e) => onUpdate({ ...scene, number: e.target.value })}
@@ -115,16 +102,11 @@ function SceneRow({ scene, onUpdate, onDelete }: { scene: Scene; onUpdate: (s: S
         <input
           aria-label={`Time (${label})`}
           type="time"
-          className={`${input} ${mono}`}
+          className={timeInput}
           value={scene.time}
           onChange={(e) => onUpdate({ ...scene, time: e.target.value })}
         />
-        <button
-          type="button"
-          aria-label={`Delete ${label}`}
-          onClick={onDelete}
-          className={`${iconBtn} hover:bg-red-50 hover:text-red-600`}
-        >
+        <button type="button" aria-label={`Delete ${label}`} onClick={onDelete} className={deleteBtn}>
           <Trash2 size={16} aria-hidden="true" />
         </button>
       </div>
@@ -158,12 +140,12 @@ function AddScene({ onAdd }: { onAdd: (s: Scene) => void }) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-2 rounded-xl border border-dashed border-ink/25 bg-surface/60 p-2">
+    <form onSubmit={submit} className={addCard}>
       <div className="flex items-center gap-2">
         <input
           ref={firstRef}
           aria-label="New scene number"
-          className={`${input} ${mono} w-20! shrink-0 text-center font-semibold uppercase`}
+          className={`${timeInput} w-20! shrink-0 text-center font-bold uppercase`}
           value={draft.number}
           placeholder="Sc #"
           onChange={(e) => setDraft({ ...draft, number: e.target.value })}
@@ -171,16 +153,11 @@ function AddScene({ onAdd }: { onAdd: (s: Scene) => void }) {
         <input
           aria-label="New scene time"
           type="time"
-          className={`${input} ${mono}`}
+          className={timeInput}
           value={draft.time}
           onChange={(e) => setDraft({ ...draft, time: e.target.value })}
         />
-        <button
-          type="submit"
-          disabled={!canAdd}
-          aria-label="Add scene"
-          className={`${iconBtn} bg-ink text-on-ink hover:bg-ink/85 disabled:cursor-not-allowed disabled:bg-line disabled:text-muted`}
-        >
+        <button type="submit" disabled={!canAdd} aria-label="Add scene" className={`${btnPrimary} ${iconBtn}`}>
           <Plus size={18} aria-hidden="true" />
         </button>
       </div>
@@ -188,7 +165,7 @@ function AddScene({ onAdd }: { onAdd: (s: Scene) => void }) {
         aria-label="New scene description"
         className={input}
         value={draft.description}
-        placeholder="Description — press Enter to add"
+        placeholder="Description. Press Enter to add"
         onChange={(e) => setDraft({ ...draft, description: e.target.value })}
       />
     </form>
@@ -200,7 +177,7 @@ function AddScene({ onAdd }: { onAdd: (s: Scene) => void }) {
 function CastRow({ member, onUpdate, onDelete }: { member: CastMember; onUpdate: (c: CastMember) => void; onDelete: () => void }) {
   const label = member.actor ? member.actor : 'cast member'
   return (
-    <li className="rounded-xl border border-line bg-surface p-2 space-y-2">
+    <li className={rowCard}>
       <div className="flex items-center gap-2">
         <input
           aria-label={`Actor name (${label})`}
@@ -212,16 +189,11 @@ function CastRow({ member, onUpdate, onDelete }: { member: CastMember; onUpdate:
         <input
           aria-label={`Call time (${label})`}
           type="time"
-          className={`${input} ${mono} w-36! shrink-0`}
+          className={`${timeInput} w-36! shrink-0`}
           value={member.time}
           onChange={(e) => onUpdate({ ...member, time: e.target.value })}
         />
-        <button
-          type="button"
-          aria-label={`Delete ${label}`}
-          onClick={onDelete}
-          className={`${iconBtn} hover:bg-red-50 hover:text-red-600`}
-        >
+        <button type="button" aria-label={`Delete ${label}`} onClick={onDelete} className={deleteBtn}>
           <Trash2 size={16} aria-hidden="true" />
         </button>
       </div>
@@ -255,7 +227,7 @@ function AddCast({ onAdd }: { onAdd: (c: CastMember) => void }) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-2 rounded-xl border border-dashed border-ink/25 bg-surface/60 p-2">
+    <form onSubmit={submit} className={addCard}>
       <div className="flex items-center gap-2">
         <input
           ref={firstRef}
@@ -268,16 +240,11 @@ function AddCast({ onAdd }: { onAdd: (c: CastMember) => void }) {
         <input
           aria-label="New call time"
           type="time"
-          className={`${input} ${mono} w-36! shrink-0`}
+          className={`${timeInput} w-36! shrink-0`}
           value={draft.time}
           onChange={(e) => setDraft({ ...draft, time: e.target.value })}
         />
-        <button
-          type="submit"
-          disabled={!canAdd}
-          aria-label="Add cast member"
-          className={`${iconBtn} bg-ink text-on-ink hover:bg-ink/85 disabled:cursor-not-allowed disabled:bg-line disabled:text-muted`}
-        >
+        <button type="submit" disabled={!canAdd} aria-label="Add cast member" className={`${btnPrimary} ${iconBtn}`}>
           <Plus size={18} aria-hidden="true" />
         </button>
       </div>
@@ -285,7 +252,7 @@ function AddCast({ onAdd }: { onAdd: (c: CastMember) => void }) {
         aria-label="New character"
         className={input}
         value={draft.character}
-        placeholder="Character — press Enter to add"
+        placeholder="Character. Press Enter to add"
         onChange={(e) => setDraft({ ...draft, character: e.target.value })}
       />
     </form>
@@ -298,7 +265,7 @@ export function EditorPanel({ sheet, onChange, onClear, onLoadSample }: Props) {
   const set = <K extends keyof CallSheet>(key: K, value: CallSheet[K]) => onChange({ ...sheet, [key]: value })
 
   return (
-    <div className="space-y-7 px-3 py-5 sm:px-5">
+    <div className="space-y-8 px-3 py-5 sm:px-5">
       <Section title="Shoot day">
         <div className="space-y-3">
           <Field label="Production title">
@@ -313,7 +280,7 @@ export function EditorPanel({ sheet, onChange, onClear, onLoadSample }: Props) {
             <Field label="Shoot date">
               <input
                 type="date"
-                className={`${input} ${mono}`}
+                className={timeInput}
                 value={sheet.date}
                 onChange={(e) => set('date', e.target.value)}
               />
@@ -321,7 +288,7 @@ export function EditorPanel({ sheet, onChange, onClear, onLoadSample }: Props) {
             <Field label="General call">
               <input
                 type="time"
-                className={`${input} ${mono}`}
+                className={timeInput}
                 value={sheet.generalCall}
                 onChange={(e) => set('generalCall', e.target.value)}
               />
@@ -339,7 +306,7 @@ export function EditorPanel({ sheet, onChange, onClear, onLoadSample }: Props) {
       </Section>
 
       <Section title="Scenes" count={sheet.scenes.length}>
-        <ul className="space-y-2">
+        <ul className="space-y-3">
           {sheet.scenes.map((scene) => (
             <SceneRow
               key={scene.id}
@@ -353,7 +320,7 @@ export function EditorPanel({ sheet, onChange, onClear, onLoadSample }: Props) {
       </Section>
 
       <Section title="Cast" count={sheet.cast.length}>
-        <ul className="space-y-2">
+        <ul className="space-y-3">
           {sheet.cast.map((member) => (
             <CastRow
               key={member.id}
@@ -367,7 +334,7 @@ export function EditorPanel({ sheet, onChange, onClear, onLoadSample }: Props) {
       </Section>
 
       <Section title="Sheet">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3">
           <ConfirmButton
             label="Clear Sheet"
             confirmLabel="Yes, clear everything"
@@ -382,7 +349,7 @@ export function EditorPanel({ sheet, onChange, onClear, onLoadSample }: Props) {
             onConfirm={onLoadSample}
           />
         </div>
-        <p className="text-xs text-muted">Changes save automatically in this browser.</p>
+        <p className="font-mono text-xs text-muted">Changes save automatically in this browser.</p>
       </Section>
     </div>
   )
