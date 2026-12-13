@@ -4,13 +4,13 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#ffd50d" />
+    <meta name="theme-color" content="#0f1115" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="RollCall — a tiny, shareable film call sheet. No sign-in, no backend." />
     <script>
       try {
         var t = localStorage.getItem('rollcall:theme')
-        if (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark'
+        if (!t) t = 'dark'
         if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t
       } catch (e) {}
     </script>

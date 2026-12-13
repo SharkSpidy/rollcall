@@ -148,10 +148,21 @@ describe('App', () => {
   it('toggles and remembers the theme', async () => {
     const user = userEvent.setup()
     render(<App />)
+    await user.click(screen.getByRole('button', { name: /switch to light theme/i }))
+    expect(document.documentElement.dataset.theme).toBe('light')
+    expect(localStorage.getItem('rollcall:theme')).toBe('light')
     await user.click(screen.getByRole('button', { name: /switch to dark theme/i }))
     expect(document.documentElement.dataset.theme).toBe('dark')
     expect(localStorage.getItem('rollcall:theme')).toBe('dark')
-    await user.click(screen.getByRole('button', { name: /switch to light theme/i }))
+  })
+
+  it('defaults to dark and preserves a saved light theme', () => {
+    const { unmount } = render(<App />)
+    expect(document.documentElement.dataset.theme).toBe('dark')
+
+    unmount()
+    localStorage.setItem('rollcall:theme', 'light')
+    render(<App />)
     expect(document.documentElement.dataset.theme).toBe('light')
   })
 

@@ -7,32 +7,32 @@
    Rules: hairline borders, small radius, soft shadows, one restrained accent.
    ========================================================================== */
 :root {
-  --ws: #f6f7f9; /* cool light gray */
-  --surface: #ffffff;
-  --ink: #111827;
-  --on-ink: #ffffff;
-  --muted: #4b5563; /* secondary ink */
-  --line: #d5d9e0; /* hairline borders */
-  --shadow: rgba(16, 24, 40, 0.1);
-  --focus: #111827;
-  --signal: #fbbf24; /* amber accent, used sparingly */
-  --signal-text: #111827;
-  --mint: #e3f3ef; /* cast highlight */
-  --coral: #fdeaea; /* warnings */
-  color-scheme: light;
-}
-
-:root[data-theme="dark"] {
   --ws: #0f1115;
   --surface: #181b21;
   --ink: #f3f4f6;
-  --on-ink: #111827;
+  --on-ink: #ffffff;
   --muted: #a1a7b3;
   --line: #2e333c;
   --shadow: rgba(0, 0, 0, 0.5);
   --focus: #fbbf24;
+  --signal: #fbbf24; /* amber accent, used sparingly */
   --signal-text: #fbbf24;
+  --mint: #e3f3ef; /* cast highlight */
+  --coral: #fdeaea; /* warnings */
   color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --ws: #f6f7f9;
+  --surface: #ffffff;
+  --ink: #111827;
+  --on-ink: #ffffff;
+  --muted: #4b5563;
+  --line: #d5d9e0;
+  --shadow: rgba(16, 24, 40, 0.1);
+  --focus: #111827;
+  --signal-text: #111827;
+  color-scheme: light;
 }
 
 @theme inline {
