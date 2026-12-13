@@ -9,6 +9,7 @@ import { HeaderBar, type Theme } from './components/HeaderBar'
 import { EditorPanel } from './components/EditorPanel'
 import { CallSheetView } from './components/CallSheetView'
 import { QuickPasteModal } from './components/QuickPasteModal'
+import { HowToUseModal } from './components/HowToUseModal'
 import { PrintCallSheet } from './components/PrintCallSheet'
 import { btn, btnPrimary, iconBtn } from './components/ui'
 
@@ -91,6 +92,7 @@ export default function App() {
   const [linkError, setLinkError] = useState(initial.linkError)
   const [tab, setTab] = useState<Tab>(initial.crewView ? 'view' : 'edit')
   const [pasteOpen, setPasteOpen] = useState(false)
+  const [howToOpen, setHowToOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [theme, setTheme] = useState<Theme>(initialTheme)
@@ -210,6 +212,7 @@ export default function App() {
   )
 
   const closePaste = useCallback(() => setPasteOpen(false), [])
+  const closeHowTo = useCallback(() => setHowToOpen(false), [])
 
   const tabBtn = (id: Tab, label: string, Icon: typeof Eye) => (
     <button
@@ -234,6 +237,7 @@ export default function App() {
         copied={copied}
         theme={theme}
         onQuickPaste={() => setPasteOpen(true)}
+        onHowToUse={() => setHowToOpen(true)}
         onShare={share}
         onPrint={() => window.print()}
         onToggleTheme={toggleTheme}
@@ -321,6 +325,7 @@ export default function App() {
       )}
 
       <QuickPasteModal open={pasteOpen} onClose={closePaste} onImport={importParsed} />
+      <HowToUseModal open={howToOpen} onClose={closeHowTo} />
     </div>
     <PrintCallSheet sheet={sheet} />
     </>

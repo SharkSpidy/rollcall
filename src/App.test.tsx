@@ -69,6 +69,27 @@ describe('App', () => {
     expect(within(preview()).getAllByText('Sarah Chen').length).toBeGreaterThan(0)
   })
 
+  it('opens the How to Use guide and closes it with Escape', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: /how to use/i }))
+    const dialog = screen.getByRole('dialog', { name: /how to use rollcall/i })
+    expect(within(dialog).getByText('Set Your Shoot Day')).toBeInTheDocument()
+    expect(within(dialog).getByText(/everything saves automatically/i)).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByRole('button', { name: /how to use/i })).toHaveFocus()
+  })
+
+  it('closes the How to Use guide on a backdrop click', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<App />)
+    await user.click(screen.getByRole('button', { name: /how to use/i }))
+    const backdrop = container.querySelector('div.absolute.inset-0') as HTMLElement
+    await user.click(backdrop)
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
   it('shows a shared link as a read-only crew view without overwriting local data', () => {
     const own = createSampleSheet()
     own.title = 'MY OWN SHOOT'
