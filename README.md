@@ -1,105 +1,127 @@
 # RollCall
 
-RollCall builds film call sheets in the browser. Fill in the shoot day, add scenes and cast, then share the sheet as a link or print it to PDF. There is no sign-in, no server and no API key.
+A tiny, zero-login film call sheet app built to be readable on a phone at 5:30 AM.
 
-## Run it
+**[Live Demo](#)** · **[Screenshots](#)**
 
-```bash
-npm install
-npm run dev       # http://localhost:5173
-npm run test      # Vitest: utils plus app-level tests
-npm run build     # type-check, then production build into dist/
-npm run preview   # serve the production build locally
-```
+> Placeholders: add the deployed URL to the demo link, and drop images in `docs/screenshots/`, then link them here.
+>
+> Suggested shots: editor on desktop, phone Crew View, printed call sheet.
 
-You need Node 20 or newer.
+---
 
-## What it does
+## For Crew & Filmmakers — How to Use RollCall
 
-The editor takes a production title (blank shows "Untitled Shoot"), a date, a location and a general call time. The sheet shows the general call in large numerals, the formatted date, and an Open in Maps link for the location.
+No sign-up. Open the page and start.
 
-Scenes and cast are added, edited and deleted inline. Press Enter in the add row to add the entry.
+### 1. Set your shoot day
 
-The timeline sorts General Call, cast calls and scenes by time. When two items share a time, the general call comes first, then cast, then scenes. Filter pills switch between All, Scenes and Cast, and a cast summary sits at the bottom. On the shoot day itself, the sheet shows a TODAY tag, dims what has already passed and marks the next item "Next up".
+Type the production title, the date, the location and the general call time.
 
-Edits save to `localStorage` under `rollcall:sheet:v1`. First-time visitors get a sample shoot, "NIGHT SHIFT — Day 1", with four scenes and three cast members. Clear Sheet asks for a second click, and every clear, sample load and Quick Paste import shows an Undo button for a few seconds.
+The location turns into a Google Maps link, so anyone can tap it and drive there.
 
-Share Link copies a URL with the sheet compressed into the hash (`#sheet=…`). Anyone who opens it sees a read-only crew view and their own saved sheet is left alone. Duplicate & Edit copies the shared sheet into their editor, and asks first if they already have one saved.
+### 2. Add scenes and cast
 
-Print / Save PDF calls `window.print()`. The printout is a separate `PrintCallSheet` component built straight from the saved data, so it ignores the All / Scenes / Cast filter and the mobile View / Edit tab. It always has the header with General Call, the full chronological schedule and the cast call table with a check-in box. The screen workspace is `print:hidden`. A 4 to 6 scene day fits on one page, and the footer reads GENERATED WITH ROLLCALL.
+Use the add rows to enter a scene number, time and description. Add cast with their name, character and call time.
 
-The look is clean and professional: a cool gray workspace, white cards with hairline borders, a 6px radius, soft shadows and ink-black primary buttons. Amber is the only accent, used for the general call block and the top rule of the sheet. Mint tints the cast rows.
-
-There is a light and a dark theme. The toggle remembers your choice, and the first visit follows your system setting. The call sheet stays white with black borders in both themes because it is meant to look like paper.
-
-## Quick Paste
-
-Paste a messy list, check the preview, then click Add to Sheet. The parser runs locally and never calls an API.
+Have a schedule already? Open **Quick Paste** and paste plain text:
 
 ```
 07:30 Sc 12 - EXT. ROOFTOP - Chase begins
-2pm Scene 14: INT. STAIRWELL
-#15 INT. BASEMENT 16:00
 6:45am Sarah Chen as Dr. Park
-Cast: Marcus Bell / Officer Dunn 14:00
-- 7pm Lina Ortiz (Mother)
+2pm Scene 14: INT. STAIRWELL
 ```
 
-It reads `7:30am`, `2pm`, `6:45 a.m.`, `07:30` and `14:00`. Scenes start with `Sc`, `Scene` or `#`, or are a bare `INT.` or `EXT.` slugline. Cast lines use `as`, `/`, `Cast:` or `Actor (Character)`. A `SCENES` or `CAST` header line sets the context for ambiguous lines below it. Lines it can't read are listed in the preview instead of being guessed at.
+Quick Paste reads 12-hour and 24-hour times, sorts everything by time, and shows a preview before it adds anything.
 
-## Code layout
+### 3. Share to crew phones
+
+Tap **Share Link**. The whole sheet is inside the link, so you can send it over WhatsApp, SMS or email.
+
+Crew open it and get a clean, read-only phone view. They do not sign in, and they cannot break your sheet. Their own sheet stays untouched.
+
+### 4. Print or save a PDF
+
+Tap **Print / Save PDF** to get a paper call sheet with the general call, the full schedule and cast call times with tick boxes.
+
+The printout always shows the whole day, even if a filter is on screen. Choose "Save as PDF" in the print window to keep a copy.
+
+### Your data
+
+Everything stays in your browser. There are no accounts and no servers. Your sheet saves on your own device, and a shared link carries a copy of the sheet, nothing else.
+
+---
+
+## Key Features
+
+- **Phone-first Crew View:** big type, hard black edges and high contrast. Readable in sunlight, at 5:30 AM.
+- **Chronological auto-sort:** general call, cast and scenes line up by time. Ties keep a fixed order, so the sheet never jumps around.
+- **No-login sharing:** the full sheet travels inside the URL hash. Nothing is uploaded.
+- **Quick Paste parser:** turn a messy text schedule into scenes and cast in one step. Lines it cannot read are listed, not guessed.
+- **IRL print template:** a black-and-white call sheet made for paper and pens. Tick boxes included.
+
+---
+
+## For Developers & Reviewers
+
+### Tech stack
+
+| Layer    | Choice                              |
+| -------- | ----------------------------------- |
+| UI       | React 19                            |
+| Language | TypeScript                          |
+| Build    | Vite 8                              |
+| Styles   | Tailwind CSS 4                      |
+| Icons    | lucide-react                        |
+| Sharing  | lz-string (LZ-based URL compression) |
+| Tests    | Vitest + Testing Library            |
+
+### Run it locally
+
+```bash
+npm install
+npm run dev     # http://localhost:5173
+npm run test    # Vitest
+npm run build   # type-check, then build to dist/
+```
+
+Node 20 or newer.
+
+### Project map
 
 ```
 src/
-  types/callSheet.ts          CallSheet, Scene, CastMember, TimelineItem
-  utils/timeline.ts           time formatting, buildTimeline() sort, next-up helpers, maps URL
-  utils/shareLink.ts          lz-string hash encode/decode and sanitizeSheet()
-  utils/parseScheduleText.ts  plain text to scenes and cast
-  data/sampleSheet.ts         sample and blank sheets
-  components/
-    ui.ts                     shared class strings (buttons, inputs, cards, press state)
-    HeaderBar.tsx             wordmark, Quick Paste, Share, theme, Print
-    PrintCallSheet.tsx        the print-only call sheet (always the full day)
-    EditorPanel.tsx           shoot day, scenes, cast, clear and sample
-    CallSheetView.tsx         the paper sheet
-    QuickPasteModal.tsx       paste, preview, import
-  App.tsx                     state, persistence, share boot, theme, undo toast, layout
-  index.css                   design tokens, grid background and the print stylesheet
-docs/DESIGN.md                design decisions and what they came from
+  components/     HeaderBar, EditorPanel, CallSheetView, QuickPasteModal,
+                  HowToUseModal, PrintCallSheet, shared ui.ts class strings
+  utils/          timeline (sort, times, maps URL), shareLink (encode/decode,
+                  sanitize), parseScheduleText (Quick Paste)
+  utils/__tests__ pure-function tests
+  data/           sample and blank sheets
+  types/          CallSheet, Scene, CastMember, TimelineItem
+  App.tsx         state, localStorage, share boot, theme, undo toast
+  App.test.tsx    app-level tests
+docs/DESIGN.md    design decisions
 ```
 
-The whole sheet is one `CallSheet` object, and everything on screen is derived from it by pure functions. That keeps the utilities easy to test.
+Everything on screen comes from one `CallSheet` object through pure functions. That keeps the logic small and testable.
 
-Anything that comes from outside goes through `sanitizeSheet()`: share-link payloads and `localStorage`. Wrong types become empty strings, invalid times become blank, arrays are capped, and a payload that can't be decoded returns `null` instead of throwing. A broken link shows a dismissible warning and falls back to your own sheet. Items without a valid time sort last and show TBD.
+### Architecture & scope notes
 
-On desktop (`lg` and up) the editor takes 42% of the width and the preview 58%. Below that, a View Sheet and Edit Sheet tab bar switches between them, and shared links open on View Sheet. Controls are at least 44px tall on mobile, and inputs use 16px text there so iOS doesn't zoom on focus.
+**Why URL-hash compression, not a backend.**
+A call sheet is small, and a link needs to open in one tap on any phone, with no account. Compressing the sheet into `#sheet=…` gives that for free: no database, no server cost, no privacy policy, no downtime. The trade-off is a long URL and no live editing between people. For a one-day shoot, that trade is right.
 
-## Tests
+**What was cut on purpose.**
+No accounts, no cloud sync, no team roles, no notifications, no version history. Each one adds a backend and a reason for a user to stop.
 
-`src/utils/__tests__/` covers sorting and tie-breaking (including `00:30` against `23:45`), share-link round trips and malformed hashes, the shoot-day helpers, and the parser on mixed 12-hour and 24-hour lines. `src/App.test.tsx` covers the sample load, filters, Enter to add, confirm and undo on clear, Quick Paste, crew view, the share button, the theme toggle and the "Next up" marker.
+**Logical next steps.**
+Short share codes with an optional tiny KV store. Printable sides per scene. Import from a CSV or a scheduling app. Read-only links that expire.
 
-## Skills in this project
+**Safety.** Every outside input goes through `sanitizeSheet()`: share payloads and `localStorage`. Bad types become empty strings, bad times become blank, arrays are capped, and a broken link shows a warning instead of crashing.
 
-Four agent skills are installed in `.claude/skills/` and recorded in `skills-lock.json`:
+### Deploy to Vercel
 
-- humanizer, used to edit this README and the interface copy
-- ui-ux-pro-max, used to choose the style and review accessibility and touch rules
-- ui-styling and design-system, used for the Tailwind token structure and dark mode
+1. Push the repo to GitHub.
+2. In Vercel, choose **Add New → Project** and import the repo. Vercel detects Vite and sets `npm run build` with `dist` as the output.
+3. Click **Deploy**. Share links work as they are, because they live in the URL hash and need no server routes.
 
-They were added with `npx skills add`. Run `npx skills install` to restore them from the lock file. `docs/DESIGN.md` lists which decisions each one drove.
-
-## Deploy to Vercel
-
-RollCall is a static Vite app, so Vercel needs no configuration.
-
-From the dashboard, push the repo to GitHub, choose Add New → Project, and import it. Vercel detects Vite and runs `npm run build`, with `dist` as the output folder.
-
-From the CLI:
-
-```bash
-npm i -g vercel
-vercel          # preview deployment
-vercel --prod   # production
-```
-
-Share links live entirely in the URL hash, so no rewrites or server routes are needed.
+CLI option: `npx vercel --prod`.
