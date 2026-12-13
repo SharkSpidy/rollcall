@@ -15,14 +15,18 @@ interface Props {
 
 export function Wordmark() {
   return (
-    <div className="flex items-center gap-2 select-none" aria-label="RollCall">
-      <span
-        aria-hidden="true"
-        className="flex h-7 w-7 items-center justify-center border-2 border-line bg-signal text-[11px] leading-none text-black shadow-hard-sm"
-      >
-        <span className="motion-safe:animate-pulse" style={{ animationDuration: '2.4s' }}>
-          ●
-        </span>
+    <div className="flex min-w-0 items-center gap-2.5 select-none" aria-label="RollCall">
+      {/* The same file the browser tab uses (public/favicon.png), framed like the rest of the UI.
+          The image is 64px, shown at 28px inside the frame so it stays sharp on 2x screens. */}
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden border-2 border-line bg-signal shadow-hard-sm">
+        <img
+          src={`${import.meta.env.BASE_URL}favicon.png`}
+          alt=""
+          width={28}
+          height={28}
+          draggable={false}
+          className="block h-7 w-7 object-cover"
+        />
       </span>
       <span className="text-lg leading-none font-black tracking-tight text-ink uppercase">ROLLCALL</span>
     </div>
