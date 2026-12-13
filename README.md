@@ -26,7 +26,7 @@ Edits save to `localStorage` under `rollcall:sheet:v1`. First-time visitors get 
 
 Share Link copies a URL with the sheet compressed into the hash (`#sheet=…`). Anyone who opens it sees a read-only crew view and their own saved sheet is left alone. Duplicate & Edit copies the shared sheet into their editor, and asks first if they already have one saved.
 
-Print / Save PDF calls `window.print()`. The print stylesheet hides the editor, switches to black and white, keeps each card on one page and prints the full day even if a filter is active. The footer reads GENERATED WITH ROLLCALL.
+Print / Save PDF calls `window.print()`. The printout is a separate `PrintCallSheet` component built straight from the saved data, so it ignores the All / Scenes / Cast filter and the mobile View / Edit tab. It always has the header with General Call, the full chronological schedule and the cast call table with a check-in box. The screen workspace is `print:hidden`. A 4 to 6 scene day fits on one page, and the footer reads GENERATED WITH ROLLCALL.
 
 The look is Neo-Brutalist: square corners, 2px black borders, hard offset shadows and a faint 24px grid behind everything. Buttons lift on hover and press down on click. Signal yellow marks primary actions and the general call, mint marks cast, and black marks scene numbers and section headers.
 
@@ -59,6 +59,7 @@ src/
   components/
     ui.ts                     shared Neo-Brutalist class strings (buttons, inputs, cards, press state)
     HeaderBar.tsx             wordmark, Quick Paste, Share, theme, Print
+    PrintCallSheet.tsx        the print-only call sheet (always the full day)
     EditorPanel.tsx           shoot day, scenes, cast, clear and sample
     CallSheetView.tsx         the paper sheet
     QuickPasteModal.tsx       paste, preview, import

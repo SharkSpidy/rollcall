@@ -55,10 +55,19 @@ The call sheet carries a `.paper` class that pins the semantic tokens to their l
 
 ## Print
 
-`@media print` hides all editor chrome, removes shadows, turns every colored fill into white with a 2px black border, keeps each card on one page and prints the full day even when a filter is active. The footer reads GENERATED WITH ROLLCALL.
+Printing uses `PrintCallSheet`, a component that is `hidden print:block` and renders from the data alone. The screen workspace is `print:hidden`, so filters and tabs can never change the printout.
+
+- Top box: three cells on a 2px grid. Title, CALL SHEET badge and logo on the left, a boxed 40px mono GENERAL CALL in the middle, date, location and counts on the right.
+- Section 1, shooting schedule: black bar, columns TIME, TYPE / SC #, DESCRIPTION / NOTES. Every row is `break-inside: avoid`.
+- Section 2, cast call times: black bar, columns CALL TIME, ACTOR, CHARACTER, STATUS / CHECK-IN with an empty `[   ]` box.
+- Footer bar: GENERATED WITH ROLLCALL, shoot date, note. `@page` margin is 12mm. Shadows are stripped and colors are forced with `print-color-adjust: exact`.
+
+An earlier bug dropped the whole timeline from the PDF. The `.rise` entrance animation starts at opacity 0 and never finished in print. Print now sets `animation: none` on everything.
 
 ## Checked and not checked
 
-Checked in headless Chrome: light and dark desktop screenshots, the mobile editor and the mobile crew view in a true 375px frame. In that frame no element extends past the viewport and no button, link or input is shorter than 44px. The sheet's dark-mode shadow color was confirmed from pixels. The unit and app tests pass.
+Checked in headless Chrome: real PDFs under the All, Scenes and Cast filters, each one page with the full sheet; light and dark desktop screenshots, the mobile editor and the mobile crew view in a true 375px frame. In that frame no element extends past the viewport and no button, link or input is shorter than 44px. The sheet's dark-mode shadow color was confirmed from pixels. The unit and app tests pass.
 
-Not checked: print preview in a real browser, hover and press states by eye, and screen reader behavior.
+Checked: real headless Chrome PDFs under All, Scenes and Cast filters, each one page with the full content.
+
+Not checked: hover and press states by eye, and screen reader behavior.

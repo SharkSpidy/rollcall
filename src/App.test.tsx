@@ -32,7 +32,7 @@ describe('App', () => {
     render(<App />)
     const p = within(preview())
     await user.click(p.getByRole('button', { name: /^Scenes/ }))
-    const [list] = p.getAllByRole('list', { name: /timeline/i }) // 2nd is the print-only full day
+    const [list] = p.getAllByRole('list', { name: /timeline/i })
     expect(within(list).queryByText('GENERAL CALL')).toBeNull()
     expect(within(list).getAllByText(/^SC /)).toHaveLength(4)
     expect(within(list).queryByText('Priya Nair')).toBeNull()
@@ -153,5 +153,40 @@ describe('App', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  describe('print sheet', () => {
+    const expectFullSheet = () => {
+      const ps = within(screen.getByTestId('print-sheet'))
+      expect(ps.getByText('SHOOTING SCHEDULE — CHRONOLOGICAL')).toBeInTheDocument()
+      expect(ps.getByText('CAST CALL TIMES')).toBeInTheDocument()
+      expect(ps.getAllByText('GENERAL CALL').length).toBeGreaterThan(0)
+      for (const tag of ['SC 1A', 'SC 2', 'SC 4A', 'SC 7']) expect(ps.getByText(tag)).toBeInTheDocument()
+      for (const actor of ['Priya Nair']) expect(ps.getAllByText(actor).length).toBeGreaterThan(0)
+      expect(ps.getAllByText(/^\[\s+\]$/)).toHaveLength(3)
+      expect(ps.getByText(/generated with rollcall/i)).toBeInTheDocument()
+    }
+
+    it('is always mounted for print and hidden on screen', () => {
+      render(<App />)
+      const root = screen.getByTestId('print-sheet')
+      expect(root).toHaveClass('hidden', 'print:block')
+      expect(screen.getByRole('region', { name: /call sheet preview/i }).closest('.print\\:hidden')).not.toBeNull()
+      expectFullSheet()
+    })
+
+    it.each([/^Scenes/, /^Cast/])('still holds the full day when the %s filter is active', async (name) => {
+      const user = userEvent.setup()
+      render(<App />)
+      await user.click(within(preview()).getByRole('button', { name }))
+      expectFullSheet()
+    })
+
+    it('still holds the full day on the mobile Edit tab', async () => {
+      const user = userEvent.setup()
+      render(<App />)
+      await user.click(screen.getByRole('tab', { name: /edit/i }))
+      expectFullSheet()
+    })
   })
 })

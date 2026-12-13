@@ -9,6 +9,7 @@ import { HeaderBar, type Theme } from './components/HeaderBar'
 import { EditorPanel } from './components/EditorPanel'
 import { CallSheetView } from './components/CallSheetView'
 import { QuickPasteModal } from './components/QuickPasteModal'
+import { PrintCallSheet } from './components/PrintCallSheet'
 import { btn, btnPrimary, iconBtn } from './components/ui'
 
 export const STORAGE_KEY = 'rollcall:sheet:v1'
@@ -224,7 +225,10 @@ export default function App() {
   )
 
   return (
-    <div className="min-h-screen font-sans text-ink">
+    <>
+    {/* Everything interactive is hidden in print. The printout comes from PrintCallSheet below,
+        which ignores the filter and the mobile tab. */}
+    <div className="min-h-screen font-sans text-ink print:hidden">
       <HeaderBar
         crewView={crewView}
         copied={copied}
@@ -271,8 +275,8 @@ export default function App() {
       <main
         className={
           crewView
-            ? 'mx-auto max-w-3xl px-3 py-4 sm:px-5 sm:py-8 print-reset'
-            : 'mx-auto max-w-[1400px] lg:grid lg:grid-cols-[42fr_58fr] print-reset'
+            ? 'mx-auto max-w-3xl px-3 py-4 sm:px-5 sm:py-8'
+            : 'mx-auto max-w-[1400px] lg:grid lg:grid-cols-[42fr_58fr]'
         }
       >
         {!crewView && (
@@ -291,7 +295,7 @@ export default function App() {
 
         <section
           aria-label="Call sheet preview"
-          className={`${crewView || tab === 'view' ? 'block' : 'hidden'} px-3 py-4 print:block sm:px-5 lg:block lg:px-8 lg:py-8 print-reset`}
+          className={`${crewView || tab === 'view' ? 'block' : 'hidden'} px-3 py-4 sm:px-5 lg:block lg:px-8 lg:py-8`}
         >
           <CallSheetView
             sheet={sheet}
@@ -318,5 +322,7 @@ export default function App() {
 
       <QuickPasteModal open={pasteOpen} onClose={closePaste} onImport={importParsed} />
     </div>
+    <PrintCallSheet sheet={sheet} />
+    </>
   )
 }

@@ -48,12 +48,12 @@ function Time({ value, className = '' }: { value: string; className?: string }) 
 /** Black slate row: the one milestone everything else hangs off. */
 function GeneralCallRow({ time }: { time: string }) {
   return (
-    <div className="ink-fill flex items-center justify-between gap-3 border-2 border-line bg-ink px-4 py-3 text-on-ink shadow-hard-sm">
+    <div className="flex items-center justify-between gap-3 border-2 border-line bg-ink px-4 py-3 text-on-ink shadow-hard-sm">
       <div>
-        <p className="muted font-mono text-xs font-bold tracking-widest text-on-ink/80 uppercase">Milestone</p>
+        <p className="font-mono text-xs font-bold tracking-widest text-on-ink/80 uppercase">Milestone</p>
         <p className={`${heading} text-lg leading-tight`}>GENERAL CALL</p>
       </div>
-      <Time value={time} className="signal-ink text-2xl font-black text-signal" />
+      <Time value={time} className="text-2xl font-black text-signal" />
     </div>
   )
 }
@@ -62,14 +62,14 @@ function GeneralCallRow({ time }: { time: string }) {
 function CastRow({ item }: { item: Extract<TimelineItem, { kind: 'cast' }> }) {
   const { actor, character } = item.member
   return (
-    <div className="signal-fill flex items-center justify-between gap-3 border-2 border-line bg-mint py-2 pr-2 pl-3 text-black shadow-hard-sm">
+    <div className="flex items-center justify-between gap-3 border-2 border-line bg-mint py-2 pr-2 pl-3 text-black shadow-hard-sm">
       <div className="min-w-0">
         <p className={`${heading} truncate text-sm`}>{actor || 'Unnamed actor'}</p>
         {character && <p className={`${mono} truncate text-xs font-medium`}>as {character}</p>}
       </div>
       <span className="shrink-0 border-2 border-line bg-surface px-2.5 py-1.5 text-sm font-bold text-ink">
-        <span className="muted mr-1.5 hidden font-mono text-xs tracking-widest text-muted uppercase sm:inline">Call</span>
-        <Time value={item.time} className="signal-ink" />
+        <span className="mr-1.5 hidden font-mono text-xs tracking-widest text-muted uppercase sm:inline">Call</span>
+        <Time value={item.time} />
       </span>
     </div>
   )
@@ -79,14 +79,14 @@ function SceneCard({ item }: { item: Extract<TimelineItem, { kind: 'scene' }> })
   const { number, description } = item.scene
   return (
     <div className="flex items-start gap-3 border-2 border-line bg-surface p-3 text-ink shadow-hard-sm">
-      <span className={`${mono} ink-fill shrink-0 border-2 border-line bg-ink px-2.5 py-1.5 text-sm font-bold tracking-wide whitespace-nowrap text-on-ink`}>
+      <span className={`${mono} shrink-0 border-2 border-line bg-ink px-2.5 py-1.5 text-sm font-bold tracking-wide whitespace-nowrap text-on-ink`}>
         {number ? `SC ${number}` : 'SC —'}
       </span>
       <p className="min-w-0 flex-1 self-center text-sm leading-snug font-bold">
-        {description || <span className="muted font-medium text-muted">No description</span>}
+        {description || <span className="font-medium text-muted">No description</span>}
       </p>
       <span className="shrink-0 border-2 border-line bg-surface px-2 py-1 text-sm font-bold">
-        <Time value={item.time} className="signal-ink" />
+        <Time value={item.time} />
       </span>
     </div>
   )
@@ -111,7 +111,7 @@ function Timeline({
         return (
           <li
             key={`${item.kind}-${item.id}`}
-            className={`timeline-card rise relative transition-opacity ${status === 'past' ? 'opacity-55' : ''}`}
+            className={`rise relative transition-opacity ${status === 'past' ? 'opacity-55' : ''}`}
             style={{ '--d': `${Math.min(i, 10) * 35}ms` } as CSSProperties}
             aria-current={status === 'next' ? 'step' : undefined}
           >
@@ -145,8 +145,6 @@ export function CallSheetView({ sheet, onQuickPaste, onLoadSample }: Props) {
   const now = useNow(live)
 
   const visible = useMemo(() => buildTimeline(sheet, filter), [sheet, filter])
-  // Print always shows the full day, whichever filter is active on screen.
-  const full = useMemo(() => (filter === 'all' ? visible : buildTimeline(sheet, 'all')), [sheet, filter, visible])
   const cast = useMemo(() => sortedCast(sheet), [sheet])
 
   const nowMinutes = now.getHours() * 60 + now.getMinutes()
@@ -171,7 +169,7 @@ export function CallSheetView({ sheet, onQuickPaste, onLoadSample }: Props) {
         {/* Shoot day header */}
         <header className="space-y-5">
           <div>
-            <p className="inline-block border-2 border-line bg-ink px-2 py-0.5 font-mono text-xs font-bold tracking-widest text-on-ink uppercase ink-fill">
+            <p className="inline-block border-2 border-line bg-ink px-2 py-0.5 font-mono text-xs font-bold tracking-widest text-on-ink uppercase ">
               Call Sheet
             </p>
             <h1 className={`${heading} mt-3 text-[1.7rem] leading-none break-words text-ink sm:text-5xl`}>
@@ -182,9 +180,9 @@ export function CallSheetView({ sheet, onQuickPaste, onLoadSample }: Props) {
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
             <div>
               <p className="mb-2 font-mono text-xs font-bold tracking-widest text-ink uppercase">General Call</p>
-              <div className="signal-fill inline-block border-2 border-line bg-signal px-4 py-2 shadow-hard sm:px-5">
+              <div className="inline-block border-2 border-line bg-signal px-4 py-2 shadow-hard sm:px-5">
                 <p
-                  className={`${mono} gc-time text-[3.75rem] leading-[0.95] font-black tracking-tighter text-black sm:text-8xl`}
+                  className={`${mono} text-[3.75rem] leading-[0.95] font-black tracking-tighter text-black sm:text-8xl`}
                   aria-label={`General call ${gcParts ? `${gcParts.clock} ${gcParts.meridiem}` : 'to be determined'}`}
                 >
                   {gcParts ? (
@@ -245,9 +243,9 @@ export function CallSheetView({ sheet, onQuickPaste, onLoadSample }: Props) {
         </div>
 
         {/* Timeline (the on-screen version honours the filter) */}
-        <div className={filter === 'all' ? '' : 'print:hidden'}>
+        <div>
           {visible.length === 0 ? (
-            <p className="muted border-2 border-dashed border-line p-6 text-center font-mono text-sm font-bold text-muted uppercase">
+            <p className="border-2 border-dashed border-line p-6 text-center font-mono text-sm font-bold text-muted uppercase">
               No {filter} on the sheet yet.
             </p>
           ) : (
@@ -284,15 +282,14 @@ export function CallSheetView({ sheet, onQuickPaste, onLoadSample }: Props) {
             </div>
           )}
         </div>
-        {filter !== 'all' && <Timeline items={full} className="print-only" />}
 
         {/* Cast summary */}
         {cast.length > 0 && (
-          <section className="cast-summary space-y-3" aria-label="Cast summary">
-            <h2 className={`${sectionBar} ink-fill`}>Cast Summary</h2>
+          <section className="space-y-3" aria-label="Cast summary">
+            <h2 className={`${sectionBar} `}>Cast Summary</h2>
             <table className="w-full border-collapse border-2 border-line text-sm">
               <thead>
-                <tr className="border-b-2 border-line bg-mint text-left font-mono text-xs tracking-wider text-black uppercase signal-fill">
+                <tr className="border-b-2 border-line bg-mint text-left font-mono text-xs tracking-wider text-black uppercase ">
                   <th className="px-3 py-2 font-bold">Actor</th>
                   <th className="px-3 py-2 font-bold">Character</th>
                   <th className="px-3 py-2 text-right font-bold">Call</th>
@@ -304,7 +301,7 @@ export function CallSheetView({ sheet, onQuickPaste, onLoadSample }: Props) {
                     <td className="px-3 py-2 font-black uppercase">{c.actor || '—'}</td>
                     <td className={`${mono} px-3 py-2`}>{c.character || '—'}</td>
                     <td className="px-3 py-2 text-right font-bold">
-                      <Time value={c.time} className="signal-ink" />
+                      <Time value={c.time} />
                     </td>
                   </tr>
                 ))}
@@ -313,7 +310,7 @@ export function CallSheetView({ sheet, onQuickPaste, onLoadSample }: Props) {
           </section>
         )}
 
-        <footer className="ink-fill border-2 border-line bg-ink py-2 text-center">
+        <footer className="border-2 border-line bg-ink py-2 text-center">
           <p className="font-mono text-xs font-bold tracking-widest text-on-ink uppercase">GENERATED WITH ROLLCALL</p>
         </footer>
       </div>
