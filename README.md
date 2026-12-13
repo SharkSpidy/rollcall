@@ -2,11 +2,20 @@
 
 A tiny, zero-login film call sheet app built to be readable on a phone at 5:30 AM.
 
-**[Live Demo](#)** · **[Screenshots](#)**
+**[Live Demo](https://rollcall-brown.vercel.app/)** · **[Screenshots](#screenshots)**
 
-> Placeholders: add the deployed URL to the demo link, and drop images in `docs/screenshots/`, then link them here.
->
-> Suggested shots: editor on desktop, phone Crew View, printed call sheet.
+---
+
+## Screenshots
+
+| | |
+| :---: | :---: |
+| ![RollCall Screenshot 1](public/screenshots/s1.png) | ![RollCall Screenshot 2](public/screenshots/s2.png) |
+| ![RollCall Screenshot 3](public/screenshots/s3.png) | ![RollCall Screenshot 4](public/screenshots/s4.png) |
+
+### Print / PDF Call Sheet Output
+
+![RollCall Printed Call Sheet Output](public/screenshots/output.png)
 
 ---
 
@@ -66,15 +75,15 @@ Everything stays in your browser. There are no accounts and no servers. Your she
 
 ### Tech stack
 
-| Layer    | Choice                              |
-| -------- | ----------------------------------- |
-| UI       | React 19                            |
-| Language | TypeScript                          |
-| Build    | Vite 8                              |
-| Styles   | Tailwind CSS 4                      |
-| Icons    | lucide-react                        |
+| Layer    | Choice                               |
+| -------- | ------------------------------------ |
+| UI       | React 19                             |
+| Language | TypeScript                           |
+| Build    | Vite 8                               |
+| Styles   | Tailwind CSS 4                       |
+| Icons    | lucide-react                         |
 | Sharing  | lz-string (LZ-based URL compression) |
-| Tests    | Vitest + Testing Library            |
+| Tests    | Vitest + Testing Library             |
 
 ### Run it locally
 
