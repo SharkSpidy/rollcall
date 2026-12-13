@@ -244,7 +244,7 @@ export default function App() {
       />
 
       {linkError && (
-        <div role="alert" className="no-print border-b border-line bg-coral text-ink">
+        <div role="alert" className="no-print border-b border-line bg-coral text-black">
           <div className="mx-auto flex max-w-[1400px] items-center gap-3 px-3 py-2 sm:px-5">
             <AlertTriangle size={18} className="shrink-0" aria-hidden="true" />
             <p className="flex-1 font-mono text-sm font-bold">That share link is broken, so your own sheet is showing instead.</p>
@@ -256,7 +256,7 @@ export default function App() {
       )}
 
       {crewView && (
-        <div className="no-print border-b border-amber-300 bg-amber-100 text-ink">
+        <div className="no-print border-b border-amber-300 bg-amber-100 text-black">
           <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-2.5 sm:px-5">
             <p className="font-mono text-sm font-bold">You’re viewing a shared call sheet. It’s read-only.</p>
             <button type="button" onClick={duplicate} className={btn}>
