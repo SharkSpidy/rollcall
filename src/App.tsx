@@ -240,7 +240,7 @@ export default function App() {
       />
 
       {linkError && (
-        <div role="alert" className="no-print border-b-2 border-line bg-coral text-black">
+        <div role="alert" className="no-print border-b border-line bg-coral text-ink">
           <div className="mx-auto flex max-w-[1400px] items-center gap-3 px-3 py-2 sm:px-5">
             <AlertTriangle size={18} className="shrink-0" aria-hidden="true" />
             <p className="flex-1 font-mono text-sm font-bold">That share link is broken, so your own sheet is showing instead.</p>
@@ -252,7 +252,7 @@ export default function App() {
       )}
 
       {crewView && (
-        <div className="no-print border-b-2 border-line bg-signal text-black">
+        <div className="no-print border-b border-amber-300 bg-amber-100 text-ink">
           <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-2.5 sm:px-5">
             <p className="font-mono text-sm font-bold">You’re viewing a shared call sheet. It’s read-only.</p>
             <button type="button" onClick={duplicate} className={btn}>
@@ -264,7 +264,7 @@ export default function App() {
       )}
 
       {!crewView && (
-        <div className="no-print sticky top-14 z-20 border-b-2 border-line bg-workspace px-3 py-2.5 lg:hidden">
+        <div className="no-print sticky top-14 z-20 border-b border-line bg-workspace px-3 py-2.5 lg:hidden">
           <div role="tablist" aria-label="Sheet mode" className="flex gap-2">
             {tabBtn('view', 'View Sheet', Eye)}
             {tabBtn('edit', 'Edit Sheet', Pencil)}
@@ -309,7 +309,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="no-print rise fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-center justify-between gap-3 border-2 border-line bg-ink py-2 pr-2 pl-4 font-mono text-sm font-bold text-on-ink shadow-hard"
+          className="no-print rise fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-center justify-between gap-3 border border-line rounded-md bg-ink py-2 pr-2 pl-4 font-mono text-sm font-bold text-on-ink shadow-hard"
         >
           <span>{toast.message}</span>
           {toast.undo && (

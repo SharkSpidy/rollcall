@@ -13,8 +13,8 @@ interface Props {
 
 const timeInput = `${input} ${mono}`
 const deleteBtn = `${btn} ${iconBtn} hover:bg-coral hover:text-black`
-const rowCard = 'space-y-2 border-2 border-line bg-surface p-2 shadow-hard-sm'
-const addCard = 'space-y-2 border-2 border-dashed border-line bg-surface p-2'
+const rowCard = 'space-y-2 border border-line rounded-md bg-surface p-2 shadow-hard-sm'
+const addCard = 'space-y-2 border border-dashed border-line rounded-md bg-surface p-2'
 
 function Section({ title, count, children }: { title: string; count?: number; children: ReactNode }) {
   return (

@@ -50,9 +50,9 @@ export function QuickPasteModal({ open, onClose, onImport }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="quickpaste-title"
-        className="relative m-3 flex max-h-[92vh] w-[calc(100%-1.5rem)] flex-col border-2 border-line bg-surface shadow-hard sm:m-0 sm:max-w-2xl"
+        className="relative m-3 flex max-h-[92vh] w-[calc(100%-1.5rem)] flex-col rounded-lg border border-line bg-surface shadow-hard sm:m-0 sm:max-w-2xl"
       >
-        <div className="flex items-center justify-between gap-3 border-b-2 border-line bg-ink px-3 py-2 text-on-ink">
+        <div className="flex items-center justify-between gap-3 border-b border-line bg-workspace px-3 py-2 text-ink">
           <h2 id="quickpaste-title" className={`${heading} flex items-center gap-2 text-base`}>
             <ClipboardPaste size={18} aria-hidden="true" />
             Quick Paste
@@ -90,7 +90,7 @@ export function QuickPasteModal({ open, onClose, onImport }: Props) {
             <p className="font-mono text-xs font-bold tracking-wider text-ink uppercase">
               Preview · {parsed.scenes.length} scene{parsed.scenes.length === 1 ? '' : 's'}, {parsed.cast.length} cast
             </p>
-            <div className="h-48 space-y-3 overflow-y-auto border-2 border-line bg-workspace p-3 text-sm sm:h-72">
+            <div className="h-48 space-y-3 overflow-y-auto border border-line rounded-md bg-workspace p-3 text-sm sm:h-72">
               {total === 0 && parsed.skipped.length === 0 && (
                 <p className="font-medium text-muted">Detected scenes and cast will appear here as you type.</p>
               )}
@@ -98,8 +98,8 @@ export function QuickPasteModal({ open, onClose, onImport }: Props) {
               {parsed.scenes.length > 0 && (
                 <ul className="space-y-2" aria-label="Detected scenes">
                   {parsed.scenes.map((s, i) => (
-                    <li key={`s${i}`} className="flex items-start gap-2 border-2 border-line bg-surface p-2">
-                      <span className={`${mono} shrink-0 border-2 border-line bg-ink px-1.5 py-0.5 text-xs font-bold text-on-ink`}>
+                    <li key={`s${i}`} className="flex items-start gap-2 border border-line rounded-md bg-surface p-2">
+                      <span className={`${mono} shrink-0 border border-line rounded-md bg-ink px-1.5 py-0.5 text-xs font-bold text-on-ink`}>
                         SC {s.number || '—'}
                       </span>
                       <span className="min-w-0 flex-1 font-bold break-words">
@@ -114,9 +114,9 @@ export function QuickPasteModal({ open, onClose, onImport }: Props) {
               {parsed.cast.length > 0 && (
                 <ul className="space-y-2" aria-label="Detected cast">
                   {parsed.cast.map((c, i) => (
-                    <li key={`c${i}`} className="flex items-start gap-2 border-2 border-line bg-mint p-2 text-black">
+                    <li key={`c${i}`} className="flex items-start gap-2 border border-line rounded-md bg-mint p-2 text-black">
                       <span className="min-w-0 flex-1 break-words">
-                        <strong className="font-black uppercase">{c.actor}</strong>{' '}
+                        <strong className="font-semibold">{c.actor}</strong>{' '}
                         <span className={`${mono} text-xs`}>as {c.character}</span>
                       </span>
                       <span className={`${mono} shrink-0 text-xs font-bold`}>{formatTime12(c.time)}</span>
@@ -126,7 +126,7 @@ export function QuickPasteModal({ open, onClose, onImport }: Props) {
               )}
 
               {parsed.skipped.length > 0 && (
-                <div className="border-2 border-line bg-coral p-2 text-black">
+                <div className="border border-line rounded-md bg-coral p-2 text-black">
                   <p className="font-mono text-xs font-bold uppercase">
                     Couldn’t read {parsed.skipped.length} line{parsed.skipped.length === 1 ? '' : 's'}
                   </p>
@@ -143,7 +143,7 @@ export function QuickPasteModal({ open, onClose, onImport }: Props) {
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-3 border-t-2 border-line px-4 py-3">
+        <div className="flex items-center justify-end gap-3 border-t border-line px-4 py-3">
           <button type="button" onClick={onClose} className={btn}>
             Cancel
           </button>

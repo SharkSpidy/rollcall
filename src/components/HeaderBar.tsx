@@ -18,7 +18,7 @@ export function Wordmark() {
     <div className="flex min-w-0 items-center gap-2.5 select-none" aria-label="RollCall">
       {/* The same file the browser tab uses (public/favicon.png), framed like the rest of the UI.
           The image is 64px, shown at 28px inside the frame so it stays sharp on 2x screens. */}
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden border-2 border-line bg-signal shadow-hard-sm">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden border border-line rounded-md bg-signal">
         <img
           src={`${import.meta.env.BASE_URL}favicon.png`}
           alt=""
@@ -28,14 +28,14 @@ export function Wordmark() {
           className="block h-7 w-7 object-cover"
         />
       </span>
-      <span className="text-lg leading-none font-black tracking-tight text-ink uppercase">ROLLCALL</span>
+      <span className="text-lg leading-none font-bold tracking-tight text-ink uppercase">ROLLCALL</span>
     </div>
   )
 }
 
 export function HeaderBar({ crewView, copied, theme, onQuickPaste, onShare, onPrint, onToggleTheme }: Props) {
   return (
-    <header className="no-print sticky top-0 z-30 border-b-2 border-line bg-surface">
+    <header className="no-print sticky top-0 z-30 border-b border-line bg-surface">
       <div className="mx-auto flex min-h-14 max-w-[1400px] items-center justify-between gap-2 px-3 py-1.5 sm:px-5">
         <Wordmark />
         {/* Icon-only below `sm` so the bar fits a 375px screen, with room for the 3px shadows. */}

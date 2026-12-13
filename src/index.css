@@ -1,39 +1,37 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   RollCall design system: Neo-Brutalism for a film production tool.
+   RollCall design system: Clean, professional UI for a film production tool.
    Primitive values live in :root. Components use the semantic names below,
    and shared class strings (buttons, inputs, cards) live in components/ui.ts.
-   Rules: 2px black borders, 0px radius, hard offset shadows, no gradients.
+   Rules: hairline borders, small radius, soft shadows, one restrained accent.
    ========================================================================== */
 :root {
-  --ws: #f4f2ea; /* raw paper */
-  --grid: rgba(0, 0, 0, 0.06);
+  --ws: #f6f7f9; /* cool light gray */
   --surface: #ffffff;
-  --ink: #000000;
+  --ink: #111827;
   --on-ink: #ffffff;
-  --muted: #27272a; /* secondary ink */
-  --line: #000000; /* border colour */
-  --shadow: #000000; /* hard shadow colour */
-  --focus: #000000;
-  --signal: #ffe600; /* signal yellow: primary CTAs, active filters, general call block */
-  --signal-text: #000000;
-  --mint: #b8f2e6; /* cast highlight */
-  --coral: #ffd6d6; /* warnings and destructive actions */
+  --muted: #4b5563; /* secondary ink */
+  --line: #d5d9e0; /* hairline borders */
+  --shadow: rgba(16, 24, 40, 0.1);
+  --focus: #111827;
+  --signal: #fbbf24; /* amber accent, used sparingly */
+  --signal-text: #111827;
+  --mint: #e3f3ef; /* cast highlight */
+  --coral: #fdeaea; /* warnings */
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --ws: #121212;
-  --grid: rgba(255, 255, 255, 0.07);
-  --surface: #1d1d1d;
-  --ink: #f4f2ea;
-  --on-ink: #000000;
-  --muted: #c9c9cf;
-  --line: #f4f2ea;
-  --shadow: #f4f2ea;
-  --focus: #ffe600;
-  --signal-text: #ffe600;
+  --ws: #0f1115;
+  --surface: #181b21;
+  --ink: #f3f4f6;
+  --on-ink: #111827;
+  --muted: #a1a7b3;
+  --line: #2e333c;
+  --shadow: rgba(0, 0, 0, 0.5);
+  --focus: #fbbf24;
+  --signal-text: #fbbf24;
   color-scheme: dark;
 }
 
@@ -53,8 +51,8 @@
   --color-coral: var(--coral);
 
   /* Hard offset shadows: 4px for cards and modals, 3px for buttons. */
-  --shadow-hard: 4px 4px 0 0 var(--shadow);
-  --shadow-hard-sm: 3px 3px 0 0 var(--shadow);
+  --shadow-hard: 0 1px 2px var(--shadow), 0 4px 12px -4px var(--shadow);
+  --shadow-hard-sm: 0 1px 2px var(--shadow);
 }
 
 @theme {
@@ -77,11 +75,6 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     background-color: var(--ws);
-    /* 24px grid lines */
-    background-image:
-      linear-gradient(var(--grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: 24px 24px;
     /* Hard shadows must never cause sideways scrolling at 375px. `clip` keeps sticky bars working. */
     overflow-x: clip;
   }
@@ -102,15 +95,18 @@
 /* The call sheet is paper: pin every semantic token to its light value inside it,
    so the same classes render black-on-white with black shadows in either theme. */
 .paper {
+  --ws: #f6f7f9;
   --surface: #ffffff;
-  --ink: #000000;
+  --ink: #111827;
   --on-ink: #ffffff;
-  --muted: #27272a;
-  --line: #000000;
-  --shadow: #000000;
-  --focus: #000000;
-  --signal-text: #000000;
-  color: #000000;
+  --muted: #4b5563;
+  --line: #d5d9e0;
+  --shadow: rgba(16, 24, 40, 0.1);
+  --focus: #111827;
+  --signal-text: #111827;
+  --mint: #e3f3ef;
+  --coral: #fdeaea;
+  color: #111827;
   color-scheme: light;
 }
 
@@ -134,9 +130,8 @@
 
 /* Slate / ticker bar across the top of the paper: solid blocks, no gradients between colours. */
 .slate-bar {
-  height: 14px;
-  border-bottom: 2px solid #000;
-  background: repeating-linear-gradient(-45deg, #000 0 14px, #ffe600 14px 28px);
+  height: 4px;
+  background: var(--signal);
 }
 
 /* ==========================================================================
