@@ -1,0 +1,199 @@
+@import "tailwindcss";
+
+/* ---------- Tokens ----------
+   Primitive → semantic. Workspace chrome (editor, header, modal) follows the theme.
+   The call sheet is "paper": it keeps its own fixed palette in light and dark. */
+:root {
+  --ws: #f5f4f0;
+  --surface: #ffffff;
+  --ink: #111111;
+  --on-ink: #ffffff;
+  --muted: #52525b;
+  --line: #e4e4e7;
+  --signal: #ffd50d; /* Pauly Jr. Pictures yellow: fills only, always with black text */
+  --signal-text: #111111; /* yellow text on white would fail contrast, so small accents go black */
+  --signal-soft: #fff4b3;
+  --focus: #111111;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --ws: #0c0c0e;
+  --surface: #17171a;
+  --ink: #f4f4f5;
+  --on-ink: #111111;
+  --muted: #a1a1aa;
+  --line: #2b2b31;
+  --signal: #ffd50d;
+  --signal-text: #ffd50d; /* yellow on the dark surface is high contrast */
+  --signal-soft: #3a3300;
+  --focus: #ffd50d;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-workspace: var(--ws);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-signal: var(--signal);
+  --color-signal-text: var(--signal-text);
+  --color-signal-soft: var(--signal-soft);
+}
+
+@theme {
+  /* Paper (the call sheet) never changes with the theme. */
+  --color-paper: #ffffff;
+  --color-paper-ink: #111111;
+  --color-paper-muted: #52525b;
+  --color-paper-line: #e4e4e7;
+  --color-paper-signal: #ffd50d;
+  --color-paper-signal-text: #111111;
+  --color-paper-soft: #fff4b3;
+  --color-paper-jet: #18181b;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--ws);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+  input[type="time"],
+  input[type="date"] {
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+/* Subtle entrance for timeline items. Skipped entirely under reduced motion. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 220ms ease-out both;
+    animation-delay: var(--d, 0ms);
+  }
+}
+
+/* Clapperboard accent bar across the top of the paper */
+.clapper-bar {
+  height: 12px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #111111 0 14px,
+    #ffd50d 14px 28px
+  );
+}
+
+/* Print-only elements are hidden on screen unless marked otherwise */
+.print-only {
+  display: none;
+}
+
+/* ---------- Print / Save PDF ---------- */
+@page {
+  size: auto;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 11px;
+  }
+
+  /* Hide every piece of editor chrome */
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+
+  /* Let the sheet flow naturally instead of being a sticky scroll pane */
+  .print-reset {
+    position: static !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .sheet-card {
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+  }
+  .sheet-card .sheet-body {
+    padding: 0 !important;
+  }
+
+  /* Ink-friendly black & white */
+  .sheet-card .ink-fill {
+    background: #fff !important;
+    color: #000 !important;
+    border: 1.5px solid #000 !important;
+  }
+  .sheet-card .signal-fill {
+    background: #fff !important;
+    color: #000 !important;
+    border: 1px solid #000 !important;
+  }
+  .sheet-card .signal-ink {
+    color: #000 !important;
+  }
+  .sheet-card .gc-time {
+    font-size: 44pt !important;
+    line-height: 1 !important;
+  }
+  .sheet-card .muted {
+    color: #333 !important;
+  }
+  .sheet-card .clapper-bar {
+    height: 6px;
+    background: repeating-linear-gradient(-45deg, #000 0 14px, #fff 14px 28px) !important;
+  }
+
+  /* Never split a card across pages */
+  .timeline-card,
+  .cast-summary,
+  .cast-summary tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .sheet-card a {
+    color: #000 !important;
+    text-decoration: none !important;
+  }
+}
